@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+yfinance
+pandas
+numpy
+requests
+transformers
+torch
+scikit-learn
+xgboost
+lightgbm
+groq
+httpx
+aiofiles

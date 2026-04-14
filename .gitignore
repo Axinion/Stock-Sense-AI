@@ -1,0 +1,28 @@
+.DS_Store
+
+# Secrets
+apikeys.txt
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/*.pkl
+**/.pytest_cache/
+**/.venv/
+**/venv/
+
+# App data (local-only)
+stocksense-ai/backend/data/*.db
+stocksense-ai/backend/data/*.json
+!stocksense-ai/backend/data/.gitkeep
+
+# Node / Vite
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Logs
+**/*.log

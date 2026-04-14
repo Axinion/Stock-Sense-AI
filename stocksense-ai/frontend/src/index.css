@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen bg-navy font-sans text-white antialiased;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #00b4d8 #161b22;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #161b22;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #00b4d8;
+    border-radius: 4px;
+  }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  @keyframes chat-cursor-blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    51%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .chat-stream-cursor {
+    animation: chat-cursor-blink 1s step-end infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #21262d 25%, #30363d 50%, #21262d 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  body.compact .p-6 {
+    padding: 1rem !important;
+  }
+
+  body.compact .p-8 {
+    padding: 1rem !important;
+  }
+
+  body.compact .gap-4 {
+    gap: 0.75rem !important;
+  }
+
+  body.compact .space-y-4 > * + * {
+    margin-top: 0.75rem !important;
+  }
+
+  body.compact .space-y-6 > * + * {
+    margin-top: 1rem !important;
+  }
+}

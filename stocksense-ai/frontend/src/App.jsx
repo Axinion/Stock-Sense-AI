@@ -1,0 +1,128 @@
+import { AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { ChatDrawer } from './components/layout/ChatDrawer'
+import { Sidebar } from './components/layout/Sidebar'
+import { TopBar } from './components/layout/TopBar'
+import ErrorBoundary from './components/ui/ErrorBoundary'
+import KeyboardHelp from './components/ui/KeyboardHelp'
+import PageTransition from './components/ui/PageTransition'
+import ToastContainer from './components/ui/ToastContainer'
+import { useAIStatus } from './hooks/useAIStatus'
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { useSettingsStore } from './store/useSettingsStore'
+import { useStockStore } from './store/useStockStore'
+import { useToastStore } from './store/useToastStore'
+import ChartPage from './pages/ChartPage'
+import Chat from './pages/Chat'
+import Dashboard from './pages/Dashboard'
+import JournalPage from './pages/JournalPage'
+import SettingsPage from './pages/SettingsPage'
+import WatchlistPage from './pages/WatchlistPage'
+
+function SettingsEffects() {
+  const [hydrated, setHydrated] = useState(() => useSettingsStore.persist.hasHydrated())
+  useEffect(() => {
+    return useSettingsStore.persist.onFinishHydration(() => setHydrated(true))
+  }, [])
+  const initRef = useRef(false)
+  const setActiveTicker = useStockStore((s) => s.setActiveTicker)
+  useEffect(() => {
+    if (!hydrated || initRef.current) return
+    initRef.current = true
+    if (useStockStore.getState().activeTicker == null) {
+      setActiveTicker(useSettingsStore.getState().defaultTicker)
+    }
+  }, [hydrated, setActiveTicker])
+
+  const compactMode = useSettingsStore((s) => s.compactMode)
+  useEffect(() => {
+    document.body.classList.toggle('compact', compactMode)
+    return () => document.body.classList.remove('compact')
+  }, [compactMode])
+
+  return null
+}
+
+function AppInit() {
+  const ai = useAIStatus()
+  const warnedRef = useRef(false)
+  const warning = useToastStore((s) => s.warning)
+
+  useEffect(() => {
+    if (ai.loading) return
+    if (warnedRef.current) return
+    if (!ai.groqAvailable && !ai.ollamaAvailable) {
+      warnedRef.current = true
+      warning(
+        '⚠️ No AI service detected. Check GROQ_API_KEY or start Ollama.',
+        6000,
+      )
+    }
+  }, [ai.loading, ai.groqAvailable, ai.ollamaAvailable, warning])
+
+  return null
+}
+
+function AnimatedOutlet() {
+  const location = useLocation()
+  return (
+    <AnimatePresence mode="wait">
+      <PageTransition key={location.pathname}>
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
+      </PageTransition>
+    </AnimatePresence>
+  )
+}
+
+function AppLayout() {
+  useKeyboardShortcuts()
+  return (
+    <div className="min-h-screen min-w-[1024px] bg-navy">
+      <SettingsEffects />
+      <AppInit />
+      <ErrorBoundary>
+        <Sidebar />
+      </ErrorBoundary>
+      <div className="ml-16 flex min-h-screen flex-col">
+        <ErrorBoundary>
+          <TopBar />
+        </ErrorBoundary>
+        <main className="relative w-full flex-1 overflow-y-auto pt-14">
+          <Outlet />
+        </main>
+        <ChatDrawer />
+      </div>
+      <KeyboardHelp />
+    </div>
+  )
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route element={<AnimatedOutlet />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/chart" element={<ChartPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
+          <Route path="/journal" element={<JournalPage />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+      <ToastContainer />
+    </BrowserRouter>
+  )
+}

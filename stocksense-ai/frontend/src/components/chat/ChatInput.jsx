@@ -95,11 +95,15 @@ export function ChatInput({ onSend, isStreaming, ticker }) {
           type="button"
           disabled={isStreaming || !value.trim()}
           onClick={submit}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal text-navy transition-opacity hover:bg-teal-light disabled:opacity-40"
+          className="interactive-button flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal text-navy transition-opacity hover:bg-teal-light disabled:opacity-40"
           aria-label="Send message"
         >
           {isStreaming ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy border-t-transparent" />
+            <span className="loading-dots text-navy">
+              <span />
+              <span />
+              <span />
+            </span>
           ) : (
             <ArrowRightIcon className="h-5 w-5" />
           )}

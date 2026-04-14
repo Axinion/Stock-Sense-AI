@@ -21,12 +21,15 @@ function ToastItem({ toast, onClose }) {
   return (
     <M.div
       layout
-      initial={{ x: 100, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: 100, opacity: 0, transition: { duration: 0.2 } }}
+      initial={{ x: 100, opacity: 0, scale: 0.95 }}
+      animate={{ x: 0, opacity: 1, scale: 1 }}
+      exit={{ x: 100, opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       className="relative w-[320px] overflow-hidden rounded-lg border p-3 shadow-xl"
-      style={{ background: style.bg, borderColor: style.border }}
+      style={{
+        background: `linear-gradient(135deg, ${style.bg}, #0f1620)`,
+        borderColor: style.border,
+      }}
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 text-sm">{style.icon}</span>

@@ -54,7 +54,7 @@ function MiniWatchlistCard({ ticker, price, change_pct, direction }) {
         setHasSelectedStock(true)
         navigate('/chart')
       }}
-      className="flex h-20 w-[160px] shrink-0 flex-col justify-between rounded-lg border border-navy-border bg-navy-card p-2 text-left transition-colors hover:border-teal"
+      className="interactive-card glass-card flex h-20 w-[160px] shrink-0 flex-col justify-between rounded-lg border border-navy-border p-2 text-left"
     >
       <span className="font-mono text-sm font-bold text-white">{ticker}</span>
       <span className={`font-mono text-base font-semibold ${dirCls}`}>
@@ -151,16 +151,23 @@ export default function Dashboard() {
   )
 
   return (
-    <div className="min-h-full bg-navy p-6">
+    <div className="relative min-h-full overflow-hidden bg-navy p-6">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute left-8 top-16 h-52 w-52 rounded-full bg-sky-400/16" />
+        <div
+          className="ambient-orb absolute right-20 bottom-12 h-44 w-44 rounded-full bg-cyan-300/14"
+          style={{ animationDelay: '1.6s' }}
+        />
+      </div>
       <motion.div
-        className="mx-auto max-w-6xl space-y-8"
+        className="relative z-10 mx-auto max-w-6xl space-y-8"
         variants={stagger}
         initial="hidden"
         animate="show"
       >
         <MotionSection variants={fadeUp}>
           {!hasSelectedStock ? (
-            <div className="rounded-xl border border-navy-border bg-navy-card p-10 text-center">
+            <div className="glass-card interactive-card rounded-xl border border-navy-border p-10 text-center">
               <h1 className="text-2xl font-semibold text-white">
                 Welcome to StockSense AI 📈
               </h1>
@@ -170,7 +177,7 @@ export default function Dashboard() {
               </p>
             </div>
           ) : quoteLoading && !quote ? (
-            <div className="rounded-xl border border-navy-border border-l-4 border-l-teal bg-navy-card p-6">
+            <div className="glass-card rounded-xl border border-navy-border border-l-4 border-l-teal p-6">
               <SkeletonCard type="stock-header" />
               <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -180,7 +187,7 @@ export default function Dashboard() {
               <Skeleton className="mt-6" width={180} height={40} rounded="lg" />
             </div>
           ) : (
-            <div className="rounded-xl border border-navy-border border-l-4 border-l-teal bg-navy-card p-6">
+            <div className="glass-card interactive-card rounded-xl border border-navy-border border-l-4 border-l-teal p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="font-mono text-2xl font-bold text-white">{activeTicker}</div>
@@ -234,7 +241,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => navigate('/chart')}
-                className="mt-6 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-navy hover:bg-teal-light"
+                className="interactive-button mt-6 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-navy hover:bg-teal-light"
               >
                 View Full Analysis →
               </button>

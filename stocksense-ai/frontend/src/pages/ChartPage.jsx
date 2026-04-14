@@ -11,6 +11,7 @@ import { PredictionBadge } from '../components/prediction/PredictionBadge'
 import { SentimentPanel } from '../components/sentiment/SentimentPanel'
 import Skeleton from '../components/ui/Skeleton'
 import SkeletonCard from '../components/ui/SkeletonCard'
+import SuccessBurst from '../components/ui/SuccessBurst'
 import { useAddTrade } from '../hooks/useAddTrade'
 import { useResolvedTicker } from '../hooks/useResolvedTicker'
 import { useStockData } from '../hooks/useStockData'
@@ -111,6 +112,7 @@ export default function ChartPage() {
 
   const [inWatchlist, setInWatchlist] = useState(false)
   const [watchlistBusy, setWatchlistBusy] = useState(false)
+  const [burst, setBurst] = useState(false)
 
   const [companyInfoOpen, setCompanyInfoOpen] = useState(false)
   const [companyInfo, setCompanyInfo] = useState(null)
@@ -223,6 +225,8 @@ export default function ChartPage() {
         if (data?.success) {
           setInWatchlist(true)
           toast.success('Added to watchlist!')
+          setBurst(true)
+          window.setTimeout(() => setBurst(false), 650)
         } else {
           const msg = data?.message || 'Could not add'
           if (/already in watchlist/i.test(msg)) toast.warning('Already in watchlist')
@@ -268,7 +272,15 @@ export default function ChartPage() {
   const flat = changeUsd != null && changeUsd === 0
 
   return (
-    <div className="min-h-full bg-navy p-6">
+    <div className="relative min-h-full overflow-hidden bg-navy p-6">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute -left-10 top-20 h-56 w-56 rounded-full bg-teal/20" />
+        <div
+          className="ambient-orb absolute right-16 top-24 h-44 w-44 rounded-full bg-purple-400/20"
+          style={{ animationDelay: '1.4s' }}
+        />
+      </div>
+      <SuccessBurst show={burst} x="22%" y="16%" />
       {loading && (
         <div className="mx-auto max-w-6xl space-y-4">
           <SkeletonCard type="stock-header" />
@@ -297,7 +309,7 @@ export default function ChartPage() {
 
       {!loading && !error && (
         <div className="mx-auto max-w-6xl space-y-4">
-          <header className="flex flex-wrap items-stretch gap-4 border-b border-navy-border pb-4">
+          <header className="glass-card interactive-card flex flex-wrap items-stretch gap-4 rounded-xl border border-navy-border p-4">
             <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex min-w-0 flex-1 items-start gap-2">
                 <div className="min-w-0 flex-1">
@@ -320,7 +332,7 @@ export default function ChartPage() {
                     <button
                       type="button"
                       onClick={() => setJournalFormOpen(true)}
-                      className="rounded-md border border-teal px-2.5 py-1.5 text-xs font-medium text-teal transition hover:bg-teal/10"
+                      className="interactive-button rounded-md border border-teal px-2.5 py-1.5 text-xs font-medium text-teal transition hover:bg-teal/10"
                     >
                       + Log Trade
                     </button>
@@ -466,7 +478,7 @@ export default function ChartPage() {
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-navy-border bg-navy-card">
+          <div className="glass-card overflow-hidden rounded-lg border border-navy-border">
             <div className="h-[380px] w-full">
               <CandlestickChart data={chartData} chartType={chartType} />
             </div>
@@ -488,6 +500,10 @@ export default function ChartPage() {
         isOpen={journalFormOpen}
         onClose={() => setJournalFormOpen(false)}
         onSubmit={addTrade}
+        onSuccess={() => {
+          setBurst(true)
+          window.setTimeout(() => setBurst(false), 650)
+        }}
         defaultTicker={ticker}
         defaultPricePerShare={
           quote?.current_price != null && !Number.isNaN(Number(quote.current_price))

@@ -96,8 +96,8 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="fixed left-0 top-0 z-30 flex h-screen w-16 flex-col border-r border-navy-border bg-navy">
-      <div className="flex h-14 items-center justify-center border-b border-navy-border font-mono text-lg font-semibold text-teal">
+    <aside className="fixed left-0 top-0 z-30 flex h-screen w-16 flex-col border-r border-navy-border bg-navy/90 backdrop-blur-md">
+      <div className="flex h-14 items-center justify-center border-b border-navy-border font-mono text-lg font-semibold text-teal drop-shadow-[0_0_10px_rgba(0,180,216,0.35)]">
         SS
       </div>
       <nav className="flex flex-1 flex-col items-center gap-1 py-4">
@@ -113,17 +113,25 @@ export function Sidebar() {
               title={label}
               className={({ isActive }) =>
                 [
-                  'flex h-11 w-full items-center justify-center border-l-2 transition-colors',
+                  'relative flex h-11 w-full items-center justify-center border-l-2 transition-colors',
                   isActive
                     ? 'border-teal text-teal drop-shadow-[0_0_10px_rgba(0,180,216,0.45)]'
                     : 'border-transparent text-muted hover:text-white',
                 ].join(' ')
               }
             >
+              {location.pathname === to ? (
+                <motion.span
+                  layoutId="sidebar-active-pill"
+                  className="absolute inset-y-1 left-1 right-1 rounded-md bg-teal/10"
+                  transition={{ type: 'spring', stiffness: 460, damping: 35 }}
+                />
+              ) : null}
               <MotionSpan
-                className="flex items-center justify-center"
-                whileHover={{ x: 2 }}
-                transition={{ type: 'tween', duration: 0.15 }}
+                className="relative z-10 flex items-center justify-center"
+                whileHover={{ x: 2, scale: 1.08 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               >
                 <Icon className="h-6 w-6" aria-hidden />
                 <span className="sr-only">{label}</span>
@@ -146,8 +154,9 @@ export function Sidebar() {
           >
             <MotionSpan
               className="flex items-center justify-center"
-              whileHover={{ x: 2 }}
-              transition={{ type: 'tween', duration: 0.15 }}
+              whileHover={{ x: 2, scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
             >
               <CpuChipIcon className="h-6 w-6" aria-hidden />
               <span className="sr-only">Chat</span>

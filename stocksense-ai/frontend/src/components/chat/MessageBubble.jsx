@@ -125,7 +125,9 @@ export function MessageBubble({ message }) {
         className={
           isUser
             ? 'max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-3 text-white shadow-md'
-            : 'max-w-[85%] rounded-2xl rounded-tl-sm border border-navy-border bg-[#161B22] px-4 py-3 shadow-md'
+            : `max-w-[85%] rounded-2xl rounded-tl-sm border border-navy-border bg-[#161B22] px-4 py-3 shadow-md ${
+                message.id === 'streaming' ? 'chat-thinking-bubble' : ''
+              }`
         }
         style={isUser ? { backgroundColor: '#0F3460' } : undefined}
       >

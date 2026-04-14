@@ -7,12 +7,14 @@ import PortfolioChart from '../components/journal/PortfolioChart'
 import ExportButton from '../components/journal/ExportButton'
 import Skeleton from '../components/ui/Skeleton'
 import SkeletonCard from '../components/ui/SkeletonCard'
+import SuccessBurst from '../components/ui/SuccessBurst'
 import { useJournal } from '../hooks/useJournal'
 import { useResolvedTicker } from '../hooks/useResolvedTicker'
 import { useStockStore } from '../store/useStockStore'
 
 export default function JournalPage() {
   const [formOpen, setFormOpen] = useState(false)
+  const [burst, setBurst] = useState(false)
   const formOpenRef = useRef(false)
 
   const activeTicker = useResolvedTicker()
@@ -55,7 +57,14 @@ export default function JournalPage() {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="relative overflow-hidden p-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="ambient-orb absolute -left-8 top-8 h-44 w-44 rounded-full bg-amber-300/10" />
+          <div
+            className="ambient-orb absolute right-10 bottom-8 h-48 w-48 rounded-full bg-teal/15"
+            style={{ animationDelay: '1.3s' }}
+          />
+        </div>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold text-white">📓 Trade journal</h1>
           <div className="flex items-center gap-2">
@@ -101,7 +110,15 @@ export default function JournalPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="relative overflow-hidden p-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute -left-8 top-8 h-44 w-44 rounded-full bg-amber-300/10" />
+        <div
+          className="ambient-orb absolute right-10 bottom-8 h-48 w-48 rounded-full bg-teal/15"
+          style={{ animationDelay: '1.3s' }}
+        />
+      </div>
+      <SuccessBurst show={burst} x="74%" y="9%" />
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold text-white">📓 Trade journal</h1>
         <div className="flex items-center gap-2">
@@ -159,6 +176,10 @@ export default function JournalPage() {
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
         onSubmit={addTrade}
+        onSuccess={() => {
+          setBurst(true)
+          window.setTimeout(() => setBurst(false), 650)
+        }}
         defaultTicker={activeTicker}
       />
     </div>

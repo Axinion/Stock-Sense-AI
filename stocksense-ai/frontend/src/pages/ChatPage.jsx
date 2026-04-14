@@ -65,8 +65,15 @@ export default function ChatPage({ embedded = false }) {
 
   return (
     <div
-      className={`flex h-full min-h-0 flex-col bg-navy ${embedded ? '' : 'min-h-[calc(100vh-3.5rem)]'}`}
+      className={`relative flex h-full min-h-0 flex-col overflow-hidden bg-navy ${embedded ? '' : 'min-h-[calc(100vh-3.5rem)]'}`}
     >
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute left-8 top-20 h-44 w-44 rounded-full bg-teal/18" />
+        <div
+          className="ambient-orb absolute right-10 bottom-16 h-52 w-52 rounded-full bg-violet-400/18"
+          style={{ animationDelay: '1.3s' }}
+        />
+      </div>
       <header className="shrink-0 border-b border-navy-border bg-navy-card px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
@@ -108,6 +115,16 @@ export default function ChatPage({ embedded = false }) {
           </div>
         ) : null}
       </header>
+      {isStreaming ? (
+        <div className="thinking-strip relative z-10 flex items-center gap-2 border-b border-teal/20 px-4 py-1.5 text-xs text-teal">
+          <span className="loading-dots text-teal">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>AI is thinking and composing an answer…</span>
+        </div>
+      ) : null}
 
       {error ? (
         <div className="shrink-0 border-b border-danger/30 bg-danger/10 px-4 py-2 text-sm text-danger">
@@ -115,7 +132,7 @@ export default function ChatPage({ embedded = false }) {
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-row">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-row">
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}

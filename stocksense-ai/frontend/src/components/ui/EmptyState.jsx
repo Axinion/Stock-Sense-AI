@@ -13,7 +13,7 @@ export default function EmptyState({ icon, title, subtitle, actionLabel, onActio
     <div
       className={`flex flex-col items-center justify-center text-center ${className}`}
     >
-      <span className="text-6xl leading-none" aria-hidden>
+      <span className="emoji-bob text-6xl leading-none" aria-hidden>
         {icon}
       </span>
       <h3 className="mt-4 text-lg font-semibold text-white">{title}</h3>

@@ -365,10 +365,14 @@ export default function TradeForm({
                 <button
                   type="submit"
                   disabled={!canSubmit || submitting}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-teal py-3 text-sm font-semibold text-navy transition hover:bg-teal-light disabled:cursor-not-allowed disabled:opacity-50"
+                  className="interactive-button mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-teal py-3 text-sm font-semibold text-navy transition hover:bg-teal-light disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting && (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy border-t-transparent" />
+                    <span className="loading-dots text-navy">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
                   )}
                   {action === 'BUY' ? 'Log BUY Trade' : 'Log SELL Trade'}
                 </button>

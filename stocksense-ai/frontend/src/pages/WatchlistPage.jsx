@@ -6,6 +6,7 @@ import { AddTickerForm } from '../components/watchlist/AddTickerForm'
 import { WatchlistCard } from '../components/watchlist/WatchlistCard'
 import EmptyState from '../components/ui/EmptyState'
 import SkeletonCard from '../components/ui/SkeletonCard'
+import SuccessBurst from '../components/ui/SuccessBurst'
 import { useWatchlist } from '../hooks/useWatchlist'
 
 const MotionDiv = motion.div
@@ -36,6 +37,7 @@ export default function WatchlistPage() {
   const [flashTicker, setFlashTicker] = useState(null)
   const [refreshing, setRefreshing] = useState(false)
   const [tick, setTick] = useState(0)
+  const [burst, setBurst] = useState(false)
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((x) => x + 1), 1000)
@@ -52,6 +54,8 @@ export default function WatchlistPage() {
   const onAdded = useCallback((t) => {
     setFlashTicker(t)
     window.setTimeout(() => setFlashTicker(null), 1200)
+    setBurst(true)
+    window.setTimeout(() => setBurst(false), 650)
   }, [])
 
   const manualRefresh = async () => {
@@ -66,7 +70,15 @@ export default function WatchlistPage() {
   void tick
 
   return (
-    <div className="min-h-full bg-navy p-6">
+    <div className="relative min-h-full overflow-hidden bg-navy p-6">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute right-8 top-12 h-48 w-48 rounded-full bg-cyan-400/20" />
+        <div
+          className="ambient-orb absolute -left-10 bottom-16 h-40 w-40 rounded-full bg-indigo-400/20"
+          style={{ animationDelay: '1.1s' }}
+        />
+      </div>
+      <SuccessBurst show={burst} x="50%" y="18%" />
       <div className="mx-auto max-w-6xl">
         <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -84,9 +96,15 @@ export default function WatchlistPage() {
               className="rounded-full border border-navy-border p-2 text-muted hover:border-teal hover:text-teal disabled:opacity-40"
               aria-label="Refresh prices"
             >
-              <ArrowPathIcon
-                className={`h-5 w-5 ${refreshing ? 'animate-spin' : ''}`}
-              />
+              {refreshing ? (
+                <span className="loading-dots text-teal">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              ) : (
+                <ArrowPathIcon className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>

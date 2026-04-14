@@ -165,7 +165,15 @@ export default function PortfolioSummary({
               className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-border bg-navy/80 text-teal hover:bg-navy-border disabled:opacity-50"
               title="Refresh prices"
             >
-              <ArrowPathIcon className={`h-5 w-5 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing ? (
+                <span className="loading-dots text-teal">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              ) : (
+                <ArrowPathIcon className="h-5 w-5" />
+              )}
             </button>
             <span className="text-xs text-muted">
               Last updated: {formatRelative(lastUpdatedAt)}

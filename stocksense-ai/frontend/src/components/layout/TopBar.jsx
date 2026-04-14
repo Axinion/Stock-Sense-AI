@@ -196,7 +196,7 @@ export function TopBar() {
   const placeholder = focused ? 'Type a ticker and press Enter' : 'Search ticker... ( / )'
 
   return (
-    <header className="fixed left-16 right-0 top-0 z-20 flex h-14 items-center justify-between border-b border-navy-border bg-navy-card px-6">
+    <header className="fixed left-16 right-0 top-0 z-20 flex h-14 items-center justify-between border-b border-navy-border bg-navy-card/90 px-6 backdrop-blur-md">
       <div ref={wrapRef} className="relative flex min-w-0 flex-1 items-center gap-6">
         <input
           ref={inputRef}
@@ -218,7 +218,7 @@ export function TopBar() {
             }, 0)
           }}
           placeholder={placeholder}
-          className="h-9 w-[280px] max-w-full rounded-md border border-navy-border bg-navy px-3 text-sm text-white placeholder:text-muted outline-none transition-shadow focus:border-teal focus:shadow-[0_0_0_2px_rgba(0,180,216,0.4)] focus:ring-0"
+          className="h-9 w-[280px] max-w-full rounded-md border border-navy-border bg-navy px-3 text-sm text-white placeholder:text-muted outline-none transition-all focus:border-teal focus:shadow-[0_0_0_2px_rgba(0,180,216,0.4),0_8px_20px_rgba(0,180,216,0.18)] focus:ring-0"
           aria-label="Search ticker"
         />
         {showRecent ? (
@@ -268,7 +268,7 @@ export function TopBar() {
       </div>
 
       {location.pathname === '/chart' && hasSelectedStock ? (
-        <div className="flex max-w-[min(100%,11rem)] shrink-0 items-center gap-2 rounded-full border border-teal/60 bg-navy px-3 py-1 sm:max-w-none">
+        <div className="flex max-w-[min(100%,11rem)] shrink-0 items-center gap-2 rounded-full border border-teal/60 bg-gradient-to-r from-navy to-[#14202a] px-3 py-1 sm:max-w-none">
           <span className="text-xs text-muted">Viewing:</span>
           <span className="font-mono text-sm font-semibold text-teal">{resolvedTicker}</span>
           <button
@@ -303,7 +303,7 @@ export function TopBar() {
           />
           <span className="sr-only">{aiTooltip(ai)}</span>
         </span>
-        <time className="font-mono text-sm text-muted" dateTime={now.toISOString()}>
+        <time className="rounded-full border border-navy-border bg-navy px-3 py-1.5 font-mono text-sm text-muted" dateTime={now.toISOString()}>
           {formatNyClock(now)} ET
         </time>
         <div className="flex items-center gap-2 rounded-full border border-navy-border bg-navy px-3 py-1.5">

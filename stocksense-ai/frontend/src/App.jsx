@@ -80,13 +80,24 @@ function AnimatedOutlet() {
 function AppLayout() {
   useKeyboardShortcuts()
   return (
-    <div className="min-h-screen min-w-[1024px] bg-navy">
+    <div className="relative min-h-screen min-w-[1024px] overflow-hidden bg-navy">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="ambient-orb absolute -left-24 top-10 h-56 w-56 rounded-full bg-teal/40" />
+        <div
+          className="ambient-orb absolute right-10 top-36 h-52 w-52 rounded-full bg-blue-400/30"
+          style={{ animationDelay: '1.2s' }}
+        />
+        <div
+          className="ambient-orb absolute bottom-10 left-1/3 h-64 w-64 rounded-full bg-purple-500/20"
+          style={{ animationDelay: '2.2s' }}
+        />
+      </div>
       <SettingsEffects />
       <AppInit />
       <ErrorBoundary>
         <Sidebar />
       </ErrorBoundary>
-      <div className="ml-16 flex min-h-screen flex-col">
+      <div className="relative z-10 ml-16 flex min-h-screen flex-col">
         <ErrorBoundary>
           <TopBar />
         </ErrorBoundary>

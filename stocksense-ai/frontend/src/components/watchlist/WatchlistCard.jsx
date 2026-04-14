@@ -68,7 +68,9 @@ export function WatchlistCard({
       }}
       exit={{ opacity: 0, y: -10, transition: { duration: 0.3 } }}
       transition={{ layout: { type: 'spring', stiffness: 400, damping: 30 } }}
-      className="group relative flex h-[140px] cursor-pointer flex-col rounded-xl border border-navy-border bg-navy-card p-4 shadow-none transition-[border-color,box-shadow] hover:border-teal hover:shadow-[0_0_12px_rgba(0,180,216,0.2)]"
+      whileHover={{ y: -4, scale: 1.01 }}
+      whileTap={{ scale: 0.99 }}
+      className="group glass-card relative flex h-[140px] cursor-pointer flex-col rounded-xl border border-navy-border p-4 shadow-none transition-[border-color,box-shadow] hover:border-teal hover:shadow-[0_0_12px_rgba(0,180,216,0.25)]"
       onClick={onCardClick}
     >
       <div className="flex items-start justify-between gap-2">

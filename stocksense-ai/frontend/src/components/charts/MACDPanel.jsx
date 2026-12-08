@@ -44,7 +44,7 @@ export function MACDPanel({ data }) {
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            connectNulls
+            connectNulls={false}
           />
           <Line
             type="monotone"
@@ -53,7 +53,7 @@ export function MACDPanel({ data }) {
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            connectNulls
+            connectNulls={false}
           />
         </ComposedChart>
       </ResponsiveContainer>

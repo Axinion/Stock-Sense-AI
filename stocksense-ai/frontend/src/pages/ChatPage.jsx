@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef } from 'react'
+import { AnimatePresence, motion as M } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChatInput } from '../components/chat/ChatInput'
 import { ContextPanel } from '../components/chat/ContextPanel'
@@ -9,10 +9,11 @@ import { useChat } from '../hooks/useChat'
 import { useResolvedTicker } from '../hooks/useResolvedTicker'
 import { useStockStore } from '../store/useStockStore'
 
-function statusHeaderParts({ activeService, model, loading }) {
+function statusHeaderParts({ activeService, model: _model, loading }) {
   if (loading) {
     return { dot: 'bg-muted', label: 'Checking AI…' }
   }
+  if (activeService === 'demo') return { dot: 'bg-teal', label: 'SIMULATED mock' }
   if (activeService === 'groq') {
     return { dot: 'bg-success', label: 'Groq · Llama 3.1' }
   }
@@ -36,9 +37,10 @@ export default function ChatPage({ embedded = false }) {
   const sym = useResolvedTicker()
   const setChatIsStreaming = useStockStore((s) => s.setChatIsStreaming)
 
-  const { messages, isStreaming, error, sendMessage, clearHistory } = useChat(sym)
+  const { messages, isStreaming, error, sendMessage, clearHistory, cancel } = useChat(sym)
   const aiStatus = useAIStatus()
 
+  const [welcomeAt] = useState(() => Date.now())
   const scrollRef = useRef(null)
   const bottomRef = useRef(null)
   const stickBottomRef = useRef(true)
@@ -122,7 +124,7 @@ export default function ChatPage({ embedded = false }) {
             <span />
             <span />
           </span>
-          <span>AI is thinking and composing an answer…</span>
+          <span>Provisional response…</span><button onClick={cancel} className="underline">Cancel response</button>
         </div>
       ) : null}
 
@@ -140,7 +142,7 @@ export default function ChatPage({ embedded = false }) {
             className="scrollbar-none min-h-0 flex-1 overflow-y-auto px-4 pb-[100px] pt-4"
           >
             {messages.length === 0 ? (
-              <motion.div
+              <M.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-6"
@@ -149,18 +151,18 @@ export default function ChatPage({ embedded = false }) {
                   message={{
                     id: 'welcome',
                     role: 'assistant',
-                    content: `Hi! I'm StockSense AI 👋 I'm analyzing **${sym}** for you. I have access to live price data, technical indicators, and news sentiment. What would you like to know?`,
-                    timestamp: Date.now(),
+                    content: `Hi! I'm StockSense AI 👋 I'm analyzing **${sym}** for you. I can inspect available timestamped evidence. Missing data and demo outputs are labeled. What would you like to know?`,
+                    timestamp: welcomeAt,
                     source: null,
                   }}
                 />
-              </motion.div>
+              </M.div>
             ) : null}
 
             <div className="flex flex-col gap-4">
               <AnimatePresence initial={false} mode="popLayout">
                 {messages.map((m) => (
-                  <motion.div
+                  <M.div
                     key={m.id}
                     layout
                     initial={{ y: 20, opacity: 0 }}
@@ -169,7 +171,7 @@ export default function ChatPage({ embedded = false }) {
                     transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                   >
                     <MessageBubble message={m} />
-                  </motion.div>
+                  </M.div>
                 ))}
               </AnimatePresence>
             </div>

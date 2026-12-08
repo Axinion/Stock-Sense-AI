@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../../api/client'
 import { useEffect, useMemo, useState } from 'react'
 import { Area, AreaChart, ResponsiveContainer, YAxis } from 'recharts'
 import Skeleton from '../ui/Skeleton'
@@ -22,7 +22,7 @@ export function SparkLine({ ticker, delayMs = 0 }) {
     const t = window.setTimeout(async () => {
       try {
         const { data } = await axios.get(
-          `/api/stocks/history/${encodeURIComponent(sym)}?period=5d&interval=30m`,
+          `/api/stocks/history/${encodeURIComponent(sym)}?period=1mo&interval=1d`,
         )
         if (cancelled) return
         const rows = Array.isArray(data) ? data : []

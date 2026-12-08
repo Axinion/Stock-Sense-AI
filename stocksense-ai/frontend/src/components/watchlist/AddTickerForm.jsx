@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 const MotionDiv = motion.div
 
-const TICKER_RE = /^[A-Z]{1,5}$/
+const TICKER_RE = /^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/
 
 /**
  * @param {{

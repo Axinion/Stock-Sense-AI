@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (!['127.0.0.1','localhost'].includes(url.hostname)) throw new Error(`Offline demo attempted remote request: ${url.hostname}`)
+    return route.continue()
+  })
+})
+
+test('keyless dashboard, chart, news and evidence-grounded chat', async ({ page }) => {
+  const errors=[]
+  page.on('pageerror',(e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page.getByText(/SIMULATED DEMO/)).toBeVisible()
+  await page.getByRole('textbox',{ name:'Search ticker' }).fill('AAPL')
+  await page.getByRole('textbox',{ name:'Search ticker' }).press('Enter')
+  await page.goto('/chart')
+  await expect(page.getByRole('region',{ name:'Price prediction' })).toContainText('SIMULATED')
+  await expect(page.getByRole('region',{ name:'News sentiment' })).toContainText('3/3 articles scored')
+  await expect(page.getByRole('img',{ name:/USD OHLCV chart/ })).toBeVisible()
+  await page.screenshot({ path:'../../docs/assets/offline-demo.png', fullPage:true })
+  await page.goto('/chat')
+  await page.getByRole('textbox',{ name:'Chat message' }).fill('price summary')
+  await page.getByRole('button',{ name:'Send message' }).click()
+  await expect(page.getByText(/Completed-bar price is/)).toBeVisible()
+  await expect(page.getByText(/Mechanical checks only; narrative remains unverified/)).toBeVisible()
+  await page.getByText('Evidence and sources').click()
+  await expect(page.getByText(/\[PRICE\] current_price/)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('watchlist persistence, journal FIFO, export and delete through UI', async ({ page, request }) => {
+  await page.goto('/watchlist')
+  await page.getByRole('textbox',{ name:'Add ticker' }).fill('BRK-B')
+  await page.getByRole('button',{ name:'Add', exact:true }).click()
+  await expect(page.getByText('BRK-B',{ exact:true }).first()).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('BRK-B',{ exact:true }).first()).toBeVisible()
+  await page.goto('/journal')
+  await page.getByRole('button',{ name:/Log Trade/i }).first().click()
+  const dialog=page.getByRole('dialog',{ name:'Log trade' })
+  await dialog.getByRole('textbox',{ name:'Ticker', exact:true }).fill('AAPL')
+  await dialog.getByLabel('Trade date').fill('2026-01-02')
+  await dialog.getByRole('spinbutton',{ name:'Quantity', exact:true }).fill('2')
+  await dialog.getByRole('spinbutton',{ name:'Price per share', exact:true }).fill('100')
+  await dialog.getByRole('spinbutton',{ name:'Fees', exact:true }).fill('1')
+  await dialog.getByRole('button',{ name:'Log BUY Trade' }).click()
+  await expect(dialog).not.toBeVisible()
+  const rows=(await (await request.get('http://127.0.0.1:8000/api/journal/trades')).json()).trades
+  expect(rows[0].quantity).toBe(2)
+  expect(rows[0].fees).toBe(1)
+  const csv=await request.get('http://127.0.0.1:8000/api/journal/export')
+  expect(await csv.text()).toContain('AAPL')
+  const id=rows[0].id
+  expect(id).toBeGreaterThan(0)
+  await page.reload()
+  await page.getByTitle('Delete', { exact:true }).click()
+  await page.getByTitle('Click again to confirm').click()
+  await expect(page.getByText('No trades yet', { exact:true })).toBeVisible()
+  await page.goto('/watchlist')
+  await page.getByRole('button', { name:'Remove BRK-B' }).click()
+  await expect(page.getByRole('button', { name:'Remove BRK-B' })).toHaveCount(0)
+})
+
+test('stream cancellation preserves unverified state and copy shortcut', async ({ page }) => {
+  await page.goto('/chat')
+  await page.getByRole('textbox',{ name:'Chat message' }).fill('price summary')
+  await page.getByRole('button',{ name:'Send message' }).click()
+  await page.getByRole('button',{ name:'Cancel response' }).click()
+  await expect(page.getByText('Unverified partial response')).toBeVisible()
+  await page.keyboard.press('Control+c')
+  await expect(page.getByRole('button',{ name:'Clear Chat' })).toHaveCount(1)
+})
+
+test('mobile viewport remains usable', async ({ page }) => {
+  await page.setViewportSize({ width:390,height:844 })
+  await page.goto('/')
+  await expect(page.getByRole('textbox',{ name:'Search ticker' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
+})

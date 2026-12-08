@@ -1,7 +1,7 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback, useEffect, useState } from 'react'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { useToastStore } from '../store/useToastStore'
+import { toastActions } from '../store/useToastStore'
 
 function extractErrorMessage(err) {
   if (axios.isAxiosError(err)) {
@@ -48,7 +48,7 @@ export function useWatchlist() {
   const [error, setError] = useState(null)
   const [adding, setAdding] = useState(false)
   const [lastUpdatedAt, setLastUpdatedAt] = useState(() => Date.now())
-  const toast = useToastStore()
+  const toast = toastActions
 
   const clearError = useCallback(() => setError(null), [])
 

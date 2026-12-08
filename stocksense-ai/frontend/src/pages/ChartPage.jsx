@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardDocumentIcon } from '@heroicons/react/24/outline'
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'
@@ -14,10 +14,11 @@ import SkeletonCard from '../components/ui/SkeletonCard'
 import SuccessBurst from '../components/ui/SuccessBurst'
 import { useAddTrade } from '../hooks/useAddTrade'
 import { useResolvedTicker } from '../hooks/useResolvedTicker'
+import { useRuntimeConfig } from '../hooks/useRuntimeConfig'
 import { useStockData } from '../hooks/useStockData'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useStockStore } from '../store/useStockStore'
-import { useToastStore } from '../store/useToastStore'
+import { toastActions } from '../store/useToastStore'
 import { copyTextToClipboard } from '../utils/clipboard'
 
 const TIMEFRAMES = [
@@ -73,7 +74,7 @@ function buildIndicatorRows(indicators) {
       idx: i,
       macd: macd[i] == null || Number.isNaN(Number(macd[i])) ? null : Number(macd[i]),
       signal: signal[i] == null || Number.isNaN(Number(signal[i])) ? null : Number(signal[i]),
-      histogram: h == null || Number.isNaN(Number(h)) ? 0 : Number(h),
+      histogram: h == null || Number.isNaN(Number(h)) ? null : Number(h),
     })
   }
   return { rsiData, macdData }
@@ -85,12 +86,13 @@ function formatVol(n) {
 }
 
 export default function ChartPage() {
+  const runtime = useRuntimeConfig()
   const chartType = useSettingsStore((s) => s.chartType)
   const ticker = useResolvedTicker()
   const setQuoteData = useStockStore((s) => s.setQuoteData)
   const setHistoryData = useStockStore((s) => s.setHistoryData)
   const setIndicatorData = useStockStore((s) => s.setIndicatorData)
-  const toast = useToastStore()
+  const toast = toastActions
   const addTrade = useAddTrade()
 
   const [tf, setTf] = useState('3M')
@@ -105,7 +107,7 @@ export default function ChartPage() {
     ticker,
     {
       historyPeriod: cfg.period,
-      historyInterval: cfg.interval,
+      historyInterval: runtime?.demo ? '1d' : cfg.interval,
       indicatorPeriod: cfg.indicatorPeriod,
     },
   )

@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ui/ErrorBoundary'
 import KeyboardHelp from './components/ui/KeyboardHelp'
 import PageTransition from './components/ui/PageTransition'
 import ToastContainer from './components/ui/ToastContainer'
+import { useRuntimeConfig } from './hooks/useRuntimeConfig'
 import { useAIStatus } from './hooks/useAIStatus'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useSettingsStore } from './store/useSettingsStore'
@@ -52,14 +53,14 @@ function AppInit() {
   useEffect(() => {
     if (ai.loading) return
     if (warnedRef.current) return
-    if (!ai.groqAvailable && !ai.ollamaAvailable) {
+    if (ai.activeService !== 'demo' && !ai.groqAvailable && !ai.ollamaAvailable) {
       warnedRef.current = true
       warning(
         '⚠️ No AI service detected. Check GROQ_API_KEY or start Ollama.',
         6000,
       )
     }
-  }, [ai.loading, ai.groqAvailable, ai.ollamaAvailable, warning])
+  }, [ai.loading, ai.activeService, ai.groqAvailable, ai.ollamaAvailable, warning])
 
   return null
 }
@@ -78,9 +79,10 @@ function AnimatedOutlet() {
 }
 
 function AppLayout() {
+  const config = useRuntimeConfig()
   useKeyboardShortcuts()
   return (
-    <div className="relative min-h-screen min-w-[1024px] overflow-hidden bg-navy">
+    <div className="relative min-h-screen min-w-0 overflow-hidden bg-navy">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="ambient-orb absolute -left-24 top-10 h-56 w-56 rounded-full bg-teal/40" />
         <div
@@ -102,6 +104,7 @@ function AppLayout() {
           <TopBar />
         </ErrorBoundary>
         <main className="relative w-full flex-1 overflow-y-auto pt-14">
+          <div role="status" className="border-b border-teal/30 bg-navy-card px-4 py-2 text-xs text-teal">{config?.demo ? 'SIMULATED DEMO — all prices, articles, predictions and chat are synthetic. Journal entries are local practice records.' : 'Research only — delayed completed-bar snapshots, experimental models; not financial advice.'}</div>
           <Outlet />
         </main>
         <ChatDrawer />

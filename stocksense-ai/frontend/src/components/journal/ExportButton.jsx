@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import axios from 'axios'
+import axios from '../../api/client'
 import { ArrowDownTrayIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
-
-function escapeCsvCell(val) {
-  const s = String(val ?? '')
-  if (s.includes('"') || s.includes(',') || s.includes('\n')) {
-    return `"${s.replaceAll('"', '""')}"`
-  }
-  return s
-}
 
 function triggerDownload(content, type, filename) {
   const blob = new Blob([content], { type })
@@ -34,30 +26,19 @@ export default function ExportButton() {
   }, [])
 
   async function fetchTrades() {
-    const { data } = await axios.get('/api/journal/trades', {
-      params: { limit: 500, offset: 0 },
-    })
-    return Array.isArray(data?.trades) ? data.trades : []
+    const all = []
+    for (let offset=0; ; offset+=500) {
+      const { data } = await axios.get('/api/journal/trades', { params:{ limit:500, offset } })
+      all.push(...data.trades)
+      if (all.length >= data.total) return all
+    }
   }
 
   async function exportCsv() {
     setLoading(true)
     setOpen(false)
     try {
-      const trades = await fetchTrades()
-      const headers = ['Date', 'Ticker', 'Action', 'Shares', 'Price', 'Total', 'Notes']
-      const rows = trades.map((t) => [
-        t.date,
-        t.ticker,
-        t.action,
-        t.quantity,
-        t.price_per_share,
-        t.total_cost,
-        t.notes ?? '',
-      ])
-      const csvContent = [headers, ...rows]
-        .map((r) => r.map(escapeCsvCell).join(','))
-        .join('\n')
+      const { data: csvContent } = await axios.get('/api/journal/export', { responseType:'text' })
       const stamp = new Date().toISOString().slice(0, 10)
       triggerDownload(csvContent, 'text/csv', `journal_export_${stamp}.csv`)
     } finally {

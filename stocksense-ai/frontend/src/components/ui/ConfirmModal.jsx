@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useEffect } from 'react'
 import { AnimatePresence, motion as M } from 'framer-motion'
 
@@ -10,6 +11,7 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const dialogRef = useFocusTrap(isOpen, onCancel)
   useEffect(() => {
     if (!isOpen) return undefined
     const onKeyDown = (e) => {
@@ -35,6 +37,10 @@ export default function ConfirmModal({
             onClick={onCancel}
           />
           <M.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             className="relative z-10 w-full max-w-md rounded-xl border border-[#21262D] bg-[#161B22] p-5"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}

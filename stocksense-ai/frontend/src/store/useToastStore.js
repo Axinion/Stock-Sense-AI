@@ -32,3 +32,5 @@ export const useToastStore = create((set, get) => ({
   warning: (message, duration = 4000) => get().addToast('warning', message, duration),
   info: (message, duration = 3000) => get().addToast('info', message, duration),
 }))
+
+export const toastActions = Object.fromEntries(['success','error','warning','info'].map((name) => [name, (...args) => useToastStore.getState()[name](...args)]))

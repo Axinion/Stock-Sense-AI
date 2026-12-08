@@ -1,133 +1,45 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSettingsStore } from '../store/useSettingsStore'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { apiJson } from '../api/client'
 
 export function usePrediction(ticker) {
-  const defaultTicker = useSettingsStore((s) => s.defaultTicker)
-  const sym = useMemo(() => {
-    const t = String(ticker || '')
-      .trim()
-      .toUpperCase()
-    if (t) return t
-    return String(defaultTicker || 'AAPL')
-      .trim()
-      .toUpperCase() || 'AAPL'
-  }, [ticker, defaultTicker])
-
-  const [prediction, setPrediction] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [notTrained, setNotTrained] = useState(false)
-  const [trainingStatus, setTrainingStatus] = useState('idle')
-  const pollRef = useRef(null)
-
-  const clearPoll = useCallback(() => {
-    if (pollRef.current != null) {
-      window.clearInterval(pollRef.current)
-      pollRef.current = null
-    }
-  }, [])
-
-  const fetchPrediction = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    setNotTrained(false)
-    try {
-      const r = await fetch(`/api/predict/${encodeURIComponent(sym)}`)
-      const data = await r.json().catch(() => ({}))
-      if (
-        r.status === 404 &&
-        (data.trained === false || typeof data.error === 'string')
-      ) {
-        setNotTrained(true)
-        setPrediction(null)
-        return
-      }
-      if (!r.ok) {
-        const d = data.detail
-        const detailStr =
-          typeof d === 'string'
-            ? d
-            : Array.isArray(d)
-              ? d.map((x) => (typeof x === 'object' ? x.msg : x)).join('; ')
-              : typeof d === 'object' && d != null
-                ? JSON.stringify(d)
-                : ''
-        throw new Error(detailStr || data.error || `HTTP ${r.status}`)
-      }
-      setPrediction(data)
-      setNotTrained(false)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Prediction failed')
-      setPrediction(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [sym])
-
+  const sym = String(ticker || 'AAPL').toUpperCase()
+  const [state, setState] = useState({ prediction:null, loading:true, error:null, notTrained:false, trainingStatus:'idle' })
+  const [reload, setReload] = useState(0)
+  const controller = useRef(null)
+  const generation = useRef(0)
+  const refresh = useCallback(() => setReload((n) => n+1), [])
   useEffect(() => {
-    clearPoll()
-    setTrainingStatus('idle')
-    setPrediction(null)
-    setError(null)
-    setNotTrained(false)
-    fetchPrediction()
-  }, [sym, fetchPrediction, clearPoll])
-
-  useEffect(() => () => clearPoll(), [clearPoll])
-
-  const retrain = useCallback(
-    async (period = '5y') => {
-      clearPoll()
-      setTrainingStatus('training')
-      setError(null)
-      try {
-        const r = await fetch(
-          `/api/predict/train/${encodeURIComponent(sym)}?period=${encodeURIComponent(period)}`,
-          { method: 'POST' },
-        )
-        const data = await r.json().catch(() => ({}))
-        if (!r.ok) {
-          throw new Error(
-            typeof data.detail === 'string'
-              ? data.detail
-              : data.message || `HTTP ${r.status}`,
-          )
-        }
-      } catch (e) {
-        setTrainingStatus('failed')
-        setError(e instanceof Error ? e.message : 'Training failed to start')
-        return
+    const current = ++generation.current
+    const abort = new AbortController()
+    controller.current = abort
+    apiJson(`/api/predict/${encodeURIComponent(sym)}`, { signal:abort.signal })
+      .then((prediction) => { if (generation.current === current) setState({ symbol:sym, prediction, loading:false, error:null, notTrained:false, trainingStatus:'idle' }) })
+      .catch((e) => { if (!abort.signal.aborted && generation.current === current) setState({ symbol:sym, prediction:null, loading:false, error:e.message, notTrained:e.status === 404, trainingStatus:'idle' }) })
+    return () => { abort.abort(); if (generation.current === current) generation.current = current + 1 }
+  }, [sym, reload])
+  const retrain = useCallback(async () => {
+    const current = generation.current
+    const signal = controller.current?.signal
+    setState((s) => ({ ...s, trainingStatus:'training', error:null }))
+    try {
+      await apiJson(`/api/predict/train/${encodeURIComponent(sym)}`, { method:'POST', signal })
+      for (let attempt=0; attempt<30; attempt++) {
+        await new Promise((resolve, reject) => {
+          const finish = () => { signal?.removeEventListener('abort', stop); resolve() }
+          const timer = setTimeout(finish, Math.min(1000 * 1.3 ** attempt, 15000))
+          const stop = () => { clearTimeout(timer); reject(new DOMException('Aborted','AbortError')) }
+          signal?.addEventListener('abort', stop, { once:true })
+        })
+        if (generation.current !== current) return
+        const job = await apiJson(`/api/predict/train/status/${encodeURIComponent(sym)}`, { signal })
+        if (job.status === 'succeeded') { refresh(); return }
+        if (['failed','cancelled'].includes(job.status)) throw new Error(job.error || `Training ${job.status}`)
       }
-
-      pollRef.current = window.setInterval(async () => {
-        try {
-          const r = await fetch(
-            `/api/predict/train/status/${encodeURIComponent(sym)}`,
-          )
-          const d = await r.json()
-          if (d.status === 'complete') {
-            clearPoll()
-            setTrainingStatus('complete')
-            await fetchPrediction()
-          } else if (d.status === 'failed') {
-            clearPoll()
-            setTrainingStatus('failed')
-          }
-        } catch {
-          /* ignore */
-        }
-      }, 3000)
-    },
-    [sym, clearPoll, fetchPrediction],
-  )
-
-  return {
-    prediction,
-    loading,
-    error,
-    notTrained,
-    retrain,
-    trainingStatus,
-    refetch: fetchPrediction,
-  }
+      throw new Error('Training still running; check again later')
+    } catch (e) {
+      if (generation.current === current && e.name !== 'AbortError') setState((s) => ({ ...s, trainingStatus:'failed', error:e.message }))
+    }
+  }, [sym, refresh])
+  const visible = state.symbol === sym ? state : { prediction:null, loading:true, error:null, notTrained:false, trainingStatus:'idle' }
+  return { ...visible, retrain, refetch:refresh }
 }

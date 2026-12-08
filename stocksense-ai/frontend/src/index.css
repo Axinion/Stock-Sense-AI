@@ -215,3 +215,13 @@
     margin-top: 1rem !important;
   }
 }
+
+/* Keyboard and reduced-motion preferences are functional requirements. */
+:focus-visible { outline: 2px solid #00b4d8; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 640px) {
+  main > div { max-width: 100%; }
+  [role="dialog"] { max-width: calc(100vw - 2rem); }
+}

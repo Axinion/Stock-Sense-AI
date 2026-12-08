@@ -19,7 +19,7 @@ export const useSettingsStore = create(
           defaultTicker: String(v || '')
             .trim()
             .toUpperCase()
-            .slice(0, 5) || 'AAPL',
+            .slice(0, 20) || 'AAPL',
         }),
       setRefreshInterval: (n) => {
         const t = Math.min(300, Math.max(15, Number(n) || 60))

@@ -1,5 +1,6 @@
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import axios from 'axios'
+import axios from '../../api/client'
 import { AnimatePresence, motion as M } from 'framer-motion'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 
@@ -36,12 +37,15 @@ export default function TradeForm({
   defaultTicker = '',
   defaultPricePerShare,
 }) {
+  const dialogRef = useFocusTrap(isOpen, onClose)
+  const submitRef = useRef(false)
   const [ticker, setTicker] = useState('')
   const [action, setAction] = useState('BUY')
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [quantity, setQuantity] = useState('')
   const [pricePerShare, setPricePerShare] = useState('')
   const [notes, setNotes] = useState('')
+  const [fees, setFees] = useState('0')
 
   const [quote, setQuote] = useState(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
@@ -54,7 +58,7 @@ export default function TradeForm({
 
   useEffect(() => {
     if (!isOpen) return
-    setTicker(String(defaultTicker || '').toUpperCase().slice(0, 5))
+    setTicker(String(defaultTicker || '').toUpperCase().slice(0, 20))
     setAction('BUY')
     setDate(new Date().toISOString().slice(0, 10))
     setQuantity('')
@@ -62,12 +66,13 @@ export default function TradeForm({
       defaultPricePerShare != null && defaultPricePerShare !== ''
         ? Number(defaultPricePerShare)
         : NaN
-    if (!Number.isNaN(p) && p > 0) {
+    if (!!Number.isFinite(p) && p > 0) {
       setPricePerShare(p.toFixed(2))
     } else {
       setPricePerShare('')
     }
     setNotes('')
+    setFees('0')
     setQuote(null)
     setSubmitError(null)
     setFieldErrors({})
@@ -78,22 +83,26 @@ export default function TradeForm({
     if (!isOpen) return
     const sym = ticker.trim().toUpperCase()
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (!/^[A-Z]{1,5}$/.test(sym)) {
+    if (!/^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/.test(sym)) {
       setQuote(null)
       return
     }
+    let cancelled = false
+    const controller = new AbortController()
     setQuoteLoading(true)
     debounceRef.current = window.setTimeout(async () => {
       try {
-        const { data } = await axios.get(`/api/stocks/quote/${encodeURIComponent(sym)}`)
-        setQuote(data)
+        const { data } = await axios.get(`/api/stocks/quote/${encodeURIComponent(sym)}`, { signal: controller.signal })
+        if (!cancelled) setQuote(data)
       } catch {
-        setQuote(null)
+        if (!cancelled) setQuote(null)
       } finally {
-        setQuoteLoading(false)
+        if (!cancelled) setQuoteLoading(false)
       }
     }, 500)
     return () => {
+      cancelled = true
+      controller.abort()
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
   }, [isOpen, ticker])
@@ -102,21 +111,23 @@ export default function TradeForm({
     const err = {}
     const sym = ticker.trim().toUpperCase()
     if (!sym) err.ticker = 'Ticker is required'
-    else if (!/^[A-Z]{1,5}$/.test(sym)) err.ticker = 'Use 1–5 letters'
+    else if (!/^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/.test(sym)) err.ticker = 'Use a valid ticker such as AAPL or BRK-B'
     const q = Number(quantity)
-    if (!quantity || Number.isNaN(q) || q <= 0) err.quantity = 'Enter a quantity greater than 0'
+    if (!quantity || !Number.isFinite(q) || q <= 0) err.quantity = 'Enter a quantity greater than 0'
     const p = Number(pricePerShare)
-    if (!pricePerShare || Number.isNaN(p) || p <= 0) err.price = 'Enter a price greater than 0'
+    if (!pricePerShare || !Number.isFinite(p) || p <= 0) err.price = 'Enter a price greater than 0'
     if (!date) err.date = 'Date is required'
     else {
       const d = new Date(`${date}T12:00:00`)
       const today = new Date()
       today.setHours(23, 59, 59, 999)
       setFutureDateWarn(d > today)
+      if (d > today) err.date = 'Future trades are not supported'
     }
+    if (!Number.isFinite(Number(fees)) || Number(fees) < 0) err.fees = 'Fees must be nonnegative'
     setFieldErrors(err)
     return Object.keys(err).length === 0
-  }, [ticker, quantity, pricePerShare, date])
+  }, [ticker, quantity, pricePerShare, date, fees])
 
   const total =
     Number(quantity) > 0 && Number(pricePerShare) > 0
@@ -124,7 +135,7 @@ export default function TradeForm({
       : null
 
   const canSubmit =
-    /^[A-Z]{1,5}$/.test(ticker.trim().toUpperCase()) &&
+    /^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/.test(ticker.trim().toUpperCase()) &&
     Number(quantity) > 0 &&
     Number(pricePerShare) > 0 &&
     Boolean(date)
@@ -138,15 +149,17 @@ export default function TradeForm({
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError(null)
-    if (!validate()) return
+    if (submitRef.current || !validate()) return
+    submitRef.current = true
     setSubmitting(true)
     try {
       await onSubmit({
         ticker: ticker.trim().toUpperCase(),
         action,
         date,
-        quantity: Number(quantity),
-        price_per_share: Number(pricePerShare),
+        quantity,
+        price_per_share: pricePerShare,
+        fees,
         notes: notes.trim(),
       })
       onClose()
@@ -154,6 +167,7 @@ export default function TradeForm({
     } catch (err) {
       setSubmitError(formatSubmitError(err))
     } finally {
+      submitRef.current = false
       setSubmitting(false)
     }
   }
@@ -183,7 +197,9 @@ export default function TradeForm({
           />
           <div className="relative z-[61] flex justify-center p-4">
             <M.div
+              ref={dialogRef}
               role="dialog"
+              aria-label="Log trade"
               aria-modal="true"
               className="w-full max-w-[480px] rounded-t-2xl bg-[#161B22] shadow-2xl ring-1 ring-navy-border"
               initial={{ y: '100%' }}
@@ -215,8 +231,9 @@ export default function TradeForm({
                 </label>
                 <input
                   type="text"
+                  aria-label="Ticker"
                   value={ticker}
-                  onChange={(e) => setTicker(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
+                  onChange={(e) => setTicker(e.target.value.toUpperCase().replace(/[^A-Z0-9.^-]/g, '').slice(0, 20))}
                   placeholder="AAPL"
                   className="mt-1 w-full rounded-lg border border-navy-border bg-navy px-3 py-2 font-mono text-white placeholder:text-muted focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal"
                   autoComplete="off"
@@ -225,7 +242,7 @@ export default function TradeForm({
                   <p className="mt-1 text-xs text-danger">{fieldErrors.ticker}</p>
                 )}
                 <div className="mt-1 min-h-[1.25rem] text-xs text-muted">
-                  {quoteLoading && /^[A-Z]{1,5}$/.test(ticker.trim()) && 'Loading quote…'}
+                  {quoteLoading && /^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/.test(ticker.trim()) && 'Loading quote…'}
                   {!quoteLoading && quote && priceDisp && (
                     <span
                       className={
@@ -283,6 +300,7 @@ export default function TradeForm({
                 </label>
                 <input
                   type="date"
+                  aria-label="Trade date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-navy-border bg-[#0D1117] px-3 py-2 text-white [color-scheme:dark] focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal"
@@ -291,7 +309,7 @@ export default function TradeForm({
                   <p className="mt-1 text-xs text-danger">{fieldErrors.date}</p>
                 )}
                 {futureDateWarn && (
-                  <p className="mt-1 text-xs text-yellow-400/90">Date is in the future — allowed, but unusual.</p>
+                  <p className="mt-1 text-xs text-yellow-400/90">Future dates are not supported.</p>
                 )}
 
                 <label className="mt-4 block text-xs font-medium uppercase tracking-wide text-muted">
@@ -299,7 +317,8 @@ export default function TradeForm({
                 </label>
                 <input
                   type="number"
-                  min="0.001"
+                  aria-label="Quantity"
+                  min="0.00000001"
                   step="any"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
@@ -317,8 +336,9 @@ export default function TradeForm({
                 <div className="mt-1 flex gap-2">
                   <input
                     type="number"
+                    aria-label="Price per share"
                     min="0"
-                    step="0.01"
+                    step="0.00000001"
                     value={pricePerShare}
                     onChange={(e) => setPricePerShare(e.target.value)}
                     onKeyDown={blockInvalidNumberKeys}
@@ -331,7 +351,7 @@ export default function TradeForm({
                     disabled={quote?.current_price == null}
                     className="shrink-0 rounded-lg border border-teal/50 px-3 py-2 text-xs text-teal hover:bg-teal/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Use current price
+                    Use latest close
                   </button>
                 </div>
                 {fieldErrors.price && (
@@ -354,7 +374,11 @@ export default function TradeForm({
                 <label className="mt-4 block text-xs font-medium uppercase tracking-wide text-muted">
                   Notes (optional)
                 </label>
+                <label className="mt-4 block text-xs text-muted">Fees (USD)<input aria-label="Fees" type="number" min="0" step="0.01" value={fees} onChange={(e) => setFees(e.target.value)} className="block w-full rounded border border-navy-border bg-navy p-2" /></label>
+                {fieldErrors.fees ? <p role="alert">{fieldErrors.fees}</p> : null}
                 <textarea
+                  maxLength={2000}
+                  aria-label="Notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

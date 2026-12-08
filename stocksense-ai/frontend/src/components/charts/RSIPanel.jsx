@@ -40,7 +40,7 @@ export function RSIPanel({ data }) {
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            connectNulls
+            connectNulls={false}
           />
         </LineChart>
       </ResponsiveContainer>

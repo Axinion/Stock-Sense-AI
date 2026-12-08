@@ -140,7 +140,7 @@ export function Sidebar() {
           </NavTooltip>
         ))}
 
-        <NavTooltip label="Chat" shortcutHint="C" showShortcut={showKeyboardHints}>
+        <NavTooltip label="Chat" shortcutHint="Shift+C" showShortcut={showKeyboardHints}>
           <button
             type="button"
             title="Chat"

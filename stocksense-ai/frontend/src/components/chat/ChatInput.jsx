@@ -2,7 +2,7 @@ import { ArrowRightIcon } from '@heroicons/react/24/solid'
 import { useCallback, useRef, useState } from 'react'
 
 const CHIPS = [
-  'Should I buy?',
+  'Summarize the evidence',
   "What's the outlook?",
   'Explain the RSI',
   'Is this overbought?',
@@ -69,6 +69,7 @@ export function ChatInput({ onSend, isStreaming, ticker }) {
           <textarea
             ref={taRef}
             rows={1}
+            maxLength={4000}
             value={value}
             disabled={isStreaming}
             onChange={(e) => {
@@ -76,7 +77,7 @@ export function ChatInput({ onSend, isStreaming, ticker }) {
               requestAnimationFrame(resize)
             }}
             onKeyDown={onKeyDown}
-            placeholder={`Ask about ${sym}... (e.g. 'Should I buy this now?')`}
+            placeholder={`Ask about ${sym}... (e.g. 'Summarize the evidence')`}
             className="max-h-[120px] min-h-[40px] w-full resize-none rounded-xl border border-navy-border bg-navy px-3 py-2.5 text-sm text-white placeholder:text-muted outline-none ring-teal focus:border-teal focus:ring-2 focus:ring-teal/30 disabled:opacity-50"
             aria-label="Chat message"
           />

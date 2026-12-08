@@ -23,6 +23,7 @@ function colorForPnL(n) {
 }
 
 function formatSignedMoney(n) {
+  if (n == null) return 'Unavailable'
   const v = Number(n) || 0
   const s = v >= 0 ? '+' : ''
   return `${s}${money.format(v)}`
@@ -78,7 +79,7 @@ export default function PortfolioSummary({
   }, [summary, positions])
 
   const invested = summary?.total_invested != null ? Number(summary.total_invested) : 0
-  const curVal = summary?.total_current_value != null ? Number(summary.total_current_value) : 0
+  const curVal = summary?.total_current_value != null ? Number(summary.total_current_value) : null
   const valueColor = curVal > invested ? POS : curVal < invested ? NEG : ZERO
 
   const list = tab === 'open' ? openList : closedList
@@ -129,7 +130,7 @@ export default function PortfolioSummary({
             <div>
               <div className="text-xs text-muted">📈 Current value</div>
               <div className="mt-1 text-lg font-semibold" style={{ color: valueColor }}>
-                {money.format(curVal)}
+                {curVal == null ? 'Unavailable' : money.format(curVal)}
               </div>
             </div>
             <div>
@@ -140,10 +141,10 @@ export default function PortfolioSummary({
                   color: colorForPnL(summary?.total_unrealized_pnl ?? 0),
                 }}
               >
-                {formatSignedMoney(summary?.total_unrealized_pnl ?? 0)} (
+                {formatSignedMoney(summary?.total_unrealized_pnl)} (
                 {(summary?.overall_return_pct != null
                   ? Number(summary.overall_return_pct).toFixed(1)
-                  : '0.0')}
+                  : '—')}
                 %)
               </div>
             </div>
@@ -302,7 +303,7 @@ export default function PortfolioSummary({
                   className="text-2xl font-bold"
                   style={{ color: colorForPnL(p.unrealized_pnl ?? 0) }}
                 >
-                  {formatSignedMoney(p.unrealized_pnl ?? 0)}
+                  {formatSignedMoney(p.unrealized_pnl)}
                   <span className="ml-2 text-base font-normal text-muted">
                     (
                     {p.unrealized_pnl_pct != null

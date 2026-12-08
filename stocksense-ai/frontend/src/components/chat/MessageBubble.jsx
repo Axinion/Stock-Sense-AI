@@ -1,11 +1,4 @@
-const REC_STYLES = {
-  LONG: 'rounded-full border border-success/50 bg-success/20 px-2 py-0.5 text-xs font-semibold text-success',
-  SHORT:
-    'rounded-full border border-danger/50 bg-danger/20 px-2 py-0.5 text-xs font-semibold text-danger',
-  HOLD: 'rounded-full border border-[#F6AD55]/50 bg-[#F6AD55]/20 px-2 py-0.5 text-xs font-semibold text-[#F6AD55]',
-  WAIT: 'rounded-full border border-navy-border bg-navy-card px-2 py-0.5 text-xs font-semibold text-muted',
-}
-
+import { safeUrl } from '../../utils/url'
 function renderBold(text, keyPrefix, lineIdx, strongClassName) {
   const segments = text.split(/(\*\*.+?\*\*)/g)
   return segments.map((seg, si) => {
@@ -54,52 +47,8 @@ function renderTextLines(chunk, keyPrefix, strongClassName) {
   })
 }
 
-const REC_RE = /\b(LONG|SHORT|HOLD|WAIT)\b/g
-
 function AssistantBody({ text, showCursor }) {
-  const parts = []
-  let last = 0
-  let m
-  const re = new RegExp(REC_RE.source, 'g')
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) {
-      parts.push({
-        type: 'text',
-        value: text.slice(last, m.index),
-      })
-    }
-    parts.push({ type: 'rec', value: m[1] })
-    last = m.index + m[0].length
-  }
-  if (last < text.length) {
-    parts.push({ type: 'text', value: text.slice(last) })
-  }
-  if (parts.length === 0) {
-    parts.push({ type: 'text', value: text })
-  }
-
-  return (
-    <div className="text-sm leading-relaxed text-white/95">
-      {parts.map((p, i) => {
-        if (p.type === 'rec') {
-          const cls = REC_STYLES[p.value] || REC_STYLES.WAIT
-          return (
-            <span key={`rec-${i}`} className={`mx-0.5 inline-block align-baseline ${cls}`}>
-              {p.value}
-            </span>
-          )
-        }
-        return (
-          <span key={`tx-${i}`} className="inline-block max-w-full align-baseline">
-            {renderTextLines(p.value, `a-${i}`, 'font-semibold text-teal')}
-          </span>
-        )
-      })}
-      {showCursor ? (
-        <span className="chat-stream-cursor ml-0.5 inline font-mono text-teal">|</span>
-      ) : null}
-    </div>
-  )
+  return <div className="text-sm leading-relaxed text-white/95">{renderTextLines(text,'assistant','font-semibold text-teal')}{showCursor ? <span aria-hidden>|</span> : null}</div>
 }
 
 /**
@@ -149,10 +98,14 @@ export function MessageBubble({ message }) {
         ) : (
           <AssistantBody
             text={message.content}
-            showCursor={message.id === 'streaming'}
+            showCursor={message.provisional}
           />
         )}
 
+        {!isUser && message.id !== 'welcome' ? <div className="mt-2 text-xs text-muted">
+          <p role="status">{message.failed ? 'Unverified partial response' : message.provisional ? 'Provisional stream; awaiting checks' : message.verification?.state === 'failed' ? 'Unsupported claims detected; verify before use' : 'Mechanical checks only; narrative remains unverified'}</p>
+          {message.evidence?.length ? <details><summary>Evidence and sources</summary>{message.evidence.map((e) => <p key={e.id}>[{e.id}] {e.name}: {e.value ?? 'unavailable'} {e.unit} · {e.as_of ?? 'unknown time'} · {safeUrl(e.url) ? <a href={safeUrl(e.url)} target="_blank" rel="noopener noreferrer" className="underline">{e.source}</a> : e.source}</p>)}</details> : null}
+        </div> : null}
         <div className={`mt-2 text-[10px] text-muted ${isUser ? 'text-right' : ''}`}>
           {timeStr}
         </div>

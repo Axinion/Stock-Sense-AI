@@ -1,6 +1,6 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback, useEffect, useState } from 'react'
-import { useToastStore } from '../store/useToastStore'
+import { toastActions } from '../store/useToastStore'
 
 function extractErrorMessage(err) {
   if (axios.isAxiosError(err)) {
@@ -27,7 +27,7 @@ export function useJournal() {
   const [refreshingPortfolio, setRefreshingPortfolio] = useState(false)
   const [error, setError] = useState(null)
   const [lastPortfolioAt, setLastPortfolioAt] = useState(null)
-  const toast = useToastStore()
+  const toast = toastActions
 
   const fetchTrades = useCallback(async () => {
     const { data } = await axios.get('/api/journal/trades', {

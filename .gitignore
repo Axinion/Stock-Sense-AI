@@ -26,3 +26,15 @@ stocksense-ai/backend/data/*.json
 
 # Logs
 **/*.log
+
+# Reproducible environments, private snapshots and runtime artifacts
+.cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+stocksense-ai/backend/data/**
+!stocksense-ai/backend/data/.gitkeep
+stocksense-ai/frontend/test-results/
+stocksense-ai/frontend/playwright-report/

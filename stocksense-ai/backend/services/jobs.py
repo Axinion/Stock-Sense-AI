@@ -1,0 +1,118 @@
+"""Single-process local admission control. CPU training runs in a timeout-bound child."""
+
+import json
+import subprocess
+import sys
+import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+from config import settings
+
+from services.symbols import canonical_symbol
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+class QueueFull(RuntimeError):
+    pass
+
+
+class TrainingJobs:
+    def __init__(self, workers=1, capacity=2):
+        self.capacity = capacity
+        self.pool = ThreadPoolExecutor(
+            max_workers=workers, thread_name_prefix="training-control"
+        )
+        self.lock = threading.RLock()
+        self.jobs = {}
+        self.active = {}
+        self.directory = settings.data_dir / "jobs"
+        self.directory.mkdir(parents=True, exist_ok=True)
+        for path in self.directory.glob("*.json"):
+            job = json.loads(path.read_text())
+            if job["status"] in {"running", "queued"}:
+                job.update(
+                    status="failed",
+                    error="Interrupted by service restart",
+                    finished_at=timestamp(),
+                )
+                path.write_text(json.dumps(job))
+            self.jobs[job["id"]] = job
+
+    def persist(self, job):
+        path = self.directory / f"{job['id']}.json"
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(job))
+        temporary.replace(path)
+
+    def submit(self, symbol, fn):
+        symbol = canonical_symbol(symbol)
+        with self.lock:
+            if symbol in self.active:
+                return dict(self.jobs[self.active[symbol]])
+            if len(self.active) >= self.capacity:
+                raise QueueFull("Training queue full")
+            job = {
+                "id": uuid.uuid4().hex,
+                "ticker": symbol,
+                "status": "queued",
+                "created_at": timestamp(),
+            }
+            self.jobs[job["id"]] = job
+            self.active[symbol] = job["id"]
+            self.persist(job)
+            self.pool.submit(self.run, job, fn)
+            return dict(job)
+
+    def run(self, job, fn):
+        with self.lock:
+            job.update(status="running", started_at=timestamp())
+            self.persist(job)
+        try:
+            fn(job)
+            job["status"] = "succeeded"
+        except Exception:
+            job.update(
+                status="failed",
+                error="Training failed; inspect local CLI output/configuration",
+            )
+        finally:
+            with self.lock:
+                job["finished_at"] = timestamp()
+                self.persist(job)
+                self.active.pop(job["ticker"], None)
+
+    def close(self):
+        # Child command has a hard timeout; pending jobs finish before shutdown.
+        self.pool.shutdown(wait=True, cancel_futures=False)
+
+
+def train_child(job):
+    from pathlib import Path
+
+    output = settings.data_dir / "experiments" / job["id"]
+    cmd = [
+        sys.executable,
+        str(Path(__file__).resolve().parents[1] / "train_models.py"),
+        "--tickers",
+        job["ticker"],
+        "--output",
+        str(output),
+        "--save",
+    ]
+    if settings.demo:
+        cmd.append("--synthetic")
+    else:
+        directory = settings.data_dir / "datasets"
+        if not (directory / f"{job['ticker']}.csv").exists():
+            raise ValueError("Import a fixed authorized CSV snapshot first")
+        cmd.extend(["--csv-dir", str(directory)])
+    output.mkdir(parents=True)
+    with (output / "training.log").open("w") as log:
+        subprocess.run(
+            cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=300
+        )

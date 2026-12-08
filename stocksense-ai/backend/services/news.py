@@ -105,10 +105,16 @@ def ensure_finbert():
             )
 
             model = AutoModelForSequenceClassification.from_pretrained(
-                MODEL_ID, revision=settings.finbert_revision, local_files_only=True
+                MODEL_ID,
+                revision=settings.finbert_revision,
+                local_files_only=True,
+                cache_dir=settings.data_dir / "finbert",
             )
             tokenizer = AutoTokenizer.from_pretrained(
-                MODEL_ID, revision=settings.finbert_revision, local_files_only=True
+                MODEL_ID,
+                revision=settings.finbert_revision,
+                local_files_only=True,
+                cache_dir=settings.data_dir / "finbert",
             )
             if set(str(v).lower() for v in model.config.id2label.values()) != {
                 "positive",

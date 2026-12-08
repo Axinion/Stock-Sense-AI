@@ -92,6 +92,16 @@ def completed_daily(d: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.Data
     return d.loc[[CALENDAR.session_close(ix) <= now for ix in d.index]].copy()
 
 
+def latest_completed_session(now=None):
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    candidate = CALENDAR.date_to_session(
+        now.tz_convert("America/New_York").date(), direction="previous"
+    )
+    if CALENDAR.session_close(candidate) > now:
+        candidate = CALENDAR.previous_session(candidate)
+    return candidate
+
+
 def next_session(value) -> pd.Timestamp:
     return CALENDAR.next_session(pd.Timestamp(value).tz_localize(None).normalize())
 
@@ -202,7 +212,9 @@ class Provider:
                 raise MarketUnavailable("No valid completed bars") from None
             if not full:
                 d = d.tail(PERIODS[period])
+            as_of = d.index[-1]
             if interval in {"1wk", "1mo"}:
+                d["_session"] = d.index
                 d = (
                     d.resample("W-FRI" if interval == "1wk" else "ME")
                     .agg(
@@ -212,9 +224,11 @@ class Provider:
                             "Low": "min",
                             "Close": "last",
                             "Volume": "sum",
+                            "_session": "last",
                         }
                     )
                     .dropna()
+                    .set_index("_session")
                 )
             d.attrs.update(
                 source=self.source,
@@ -225,7 +239,16 @@ class Provider:
                 else "unadjusted accounting prices",
                 currency="USD",
                 timezone="America/New_York",
-                stale=False,
+                as_of=str(as_of.date()) if daily else as_of.isoformat(),
+                stale=(
+                    not settings.demo
+                    and as_of.normalize().tz_localize(None) < latest_completed_session()
+                )
+                if daily
+                else False,
+                aggregation="period-to-date from completed daily bars"
+                if interval in {"1wk", "1mo"}
+                else None,
             )
             self.cache.set(key, d.copy())
             return d

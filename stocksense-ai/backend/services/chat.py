@@ -45,7 +45,11 @@ async def context(symbol):
                 unit=unit,
                 as_of=as_of,
                 source=source or (data or {}).get("source", "unavailable"),
-                status="available" if value is not None else "unavailable",
+                status="stale"
+                if value is not None and (data or {}).get("stale")
+                else "available"
+                if value is not None
+                else "unavailable",
             )
         )
         result[name] = value

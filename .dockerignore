@@ -1,0 +1,12 @@
+.git
+.venv
+.cache
+**/node_modules
+**/dist
+**/__pycache__
+**/.env
+**/.env.*
+!**/.env.example
+stocksense-ai/backend/data
+**/test-results
+**/playwright-report

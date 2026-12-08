@@ -38,6 +38,7 @@ def create_app():
     @asynccontextmanager
     async def lifespan(app):
         logging.basicConfig(level=settings.log_level, format="%(message)s")
+        logging.getLogger("httpx").setLevel(logging.WARNING)
         init_db()
         app.state.jobs = TrainingJobs(
             settings.training_workers, settings.training_queue

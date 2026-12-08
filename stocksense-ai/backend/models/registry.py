@@ -33,6 +33,8 @@ def checked_version(version):
 def load(symbol, version=None):
     with _LOCK:
         base = root(symbol)
+        if base.is_symlink() or base.parent.is_symlink():
+            raise ValueError("Untrusted registry path")
         if version is None:
             version = json.loads((base / "current.json").read_text())["version"]
         version = checked_version(version)

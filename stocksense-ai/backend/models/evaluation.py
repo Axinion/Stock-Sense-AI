@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
-from services.market import normalize
+from services.market import normalize, sessions
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -183,6 +183,7 @@ def fit_models(train, valid, persistence):
 def evaluate(
     raw, symbol, *, source, simulated, threshold=0.005, output: Path | None = None
 ):
+    input_metadata = dict(raw.attrs)
     raw = normalize(raw, symbol)
     data = dataset(raw, threshold)
     if len(data) < 300:
@@ -252,6 +253,15 @@ def evaluate(
         "horizon_sessions": 1,
         "seed": SEED,
         "git_sha": sha,
+        "git_worktree_dirty": bool(
+            subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
+        ),
+        "training_code_sha256": {
+            name: hashlib.sha256(
+                (Path(__file__).parent / name).read_bytes()
+            ).hexdigest()
+            for name in ["evaluation.py", "features.py"]
+        },
         "hardware": platform.platform(),
         "packages": {
             n: importlib.metadata.version(n)
@@ -266,14 +276,14 @@ def evaluate(
             "source": source,
             "timezone": "America/New_York session date",
             "adjustment": "split/dividend adjusted snapshot",
-            "missing_sessions": len(
-                raw.reindex(
-                    __import__("services.market", fromlist=["sessions"]).sessions(
-                        raw.index.min(), raw.index.max()
-                    )
-                )
-            )
+            "missing_sessions": len(sessions(raw.index.min(), raw.index.max()))
             - len(raw),
+            "currency": "USD",
+            "retrieved_at": input_metadata.get("retrieved_at"),
+            "input_snapshot": input_metadata.get("input_snapshot"),
+            "licensing": "authored synthetic fixture"
+            if simulated
+            else "local personal research snapshot; no raw redistribution grant",
         },
         "folds": folds,
         "selected_on_development": selection,

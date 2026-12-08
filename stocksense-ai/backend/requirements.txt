@@ -1,15 +1,3 @@
-fastapi
-uvicorn[standard]
-python-dotenv
-yfinance
-pandas
-numpy
-requests
-transformers
-torch
-scikit-learn
-xgboost
-lightgbm
-groq
-httpx
-aiofiles
+# Canonical dependency definition: root pyproject.toml + uv.lock.
+# From repository root: uv sync --frozen --python 3.11.11
+# For pip-only users: uv export --frozen --no-dev --no-hashes > /tmp/stocksense-requirements.txt

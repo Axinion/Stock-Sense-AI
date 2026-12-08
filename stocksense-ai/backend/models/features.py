@@ -49,6 +49,7 @@ def rsi(close: pd.Series, period=14) -> pd.Series:
 
 
 def indicators(d: pd.DataFrame) -> pd.DataFrame:
+    d = d.reindex(sessions(d.index.min(), d.index.max()))
     c = d.Close
     out = pd.DataFrame(index=d.index)
     out["rsi"] = rsi(c)

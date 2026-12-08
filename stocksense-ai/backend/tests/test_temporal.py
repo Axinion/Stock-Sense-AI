@@ -160,3 +160,47 @@ def test_class_mapping_absent():
 
 def test_display_training_rsi_agree(raw):
     assert engineer_features(raw).rsi.equals(indicators(raw).rsi)
+
+
+def test_dst_early_close_and_staleness(raw):
+    from services.market import latest_completed_session
+
+    assert latest_completed_session(pd.Timestamp("2026-11-27T17:59Z")) == pd.Timestamp(
+        "2026-11-25"
+    )
+    assert latest_completed_session(pd.Timestamp("2026-11-27T18:01Z")) == pd.Timestamp(
+        "2026-11-27"
+    )
+    assert latest_completed_session(pd.Timestamp("2026-03-09T19:59Z")) == pd.Timestamp(
+        "2026-03-06"
+    )
+    assert latest_completed_session(pd.Timestamp("2026-03-09T20:01Z")) == pd.Timestamp(
+        "2026-03-09"
+    )
+
+
+def test_indicator_calendar_gap_parity(raw):
+    gapped = raw.drop(raw.index[100])
+    actual = engineer_features(gapped).rsi
+    expected = indicators(gapped).rsi
+    mask = actual.notna()
+    assert np.allclose(actual[mask], expected[mask])
+
+
+def test_scaler_fit_is_train_only(raw, monkeypatch):
+    from models.evaluation import fit_models
+    from sklearn.preprocessing import StandardScaler
+
+    seen = []
+    original = StandardScaler.fit
+
+    def record(self, x, y=None, **kwargs):
+        seen.append(x.index.max())
+        return original(self, x, y, **kwargs)
+
+    monkeypatch.setattr(StandardScaler, "fit", record)
+    data = dataset(raw)
+    train, valid = data.iloc[:350], data.iloc[351:400]
+    fit_models(train, valid, generate_labels(raw).shift(1).loc[valid.index])
+    assert seen == [train.index.max()]
+    assert seen[0] < valid.index.min()

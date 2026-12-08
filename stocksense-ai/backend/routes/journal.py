@@ -65,6 +65,12 @@ def serialize(row):
     for key in ["quantity", "price_per_share", "fees", "total_cost"]:
         if key in out:
             out[key] = float(out[key])
+    if "quantity" in out and "action" in out:
+        notional = number(row["quantity"]) * number(row["price_per_share"])
+        out["cash_flow"] = money(
+            (-notional if row["action"] == "BUY" else notional)
+            - number(row.get("fees", 0) if isinstance(row, dict) else row["fees"])
+        )
     return out
 
 
@@ -144,7 +150,7 @@ def list_trades(
     }
 
 
-def backup(conn):
+def backup():
     name = f"journal-backup-{uuid.uuid4().hex}.db"
     target = sqlite3.connect(settings.data_dir / name)
     source = get_db()
@@ -163,7 +169,7 @@ def delete_all_trades(x_confirm_delete: str | None = Header(None)):
             409, "Explicit X-Confirm-Delete: all trades required; export first"
         )
     # Backup using a separate committed snapshot before acquiring a write transaction.
-    name = backup(None)
+    name = backup()
     with transaction() as conn:
         count = conn.execute("DELETE FROM trades").rowcount
     return {"success": True, "deleted": count, "backup": name}

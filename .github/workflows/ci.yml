@@ -1,0 +1,54 @@
+name: verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: 3.11.11
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: stocksense-ai/frontend/package-lock.json
+      - run: python -m pip install uv==0.11.8
+      - run: make setup
+      - run: uv pip check --python .venv/bin/python
+      - run: make lint test build
+      - run: make security
+      - run: npx --prefix stocksense-ai/frontend playwright install --with-deps chromium
+      - run: make e2e
+        env:
+          STOCKSENSE_E2E_DATA_DIR: /tmp/stocksense-ci-demo
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: validation-reports
+          path: |
+            coverage.xml
+            stocksense-ai/frontend/test-results
+          retention-days: 7
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - run: python3 scripts/smoke_http.py --url http://127.0.0.1:8080
+      - run: docker compose logs --no-color
+        if: failure()
+      - run: docker compose down
+        if: always()

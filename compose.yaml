@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: stocksense-ai/backend/Dockerfile
+    environment:
+      STOCKSENSE_DEMO: "true"
+      STOCKSENSE_DATA_DIR: /data
+      STOCKSENSE_ALLOWED_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+    volumes:
+      - demo-data:/data
+    init: true
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  frontend:
+    build:
+      context: .
+      dockerfile: stocksense-ai/frontend/Dockerfile
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  demo-data:

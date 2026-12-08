@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import bootstrap  # noqa: F401
 import pandas as pd
 from models.evaluation import evaluate
 from models.registry import promote, save
@@ -39,6 +40,22 @@ def main():
                     args.csv_dir / f"{symbol}.csv", index_col="Date", parse_dates=True
                 )
             )
+            if args.csv_dir and (args.csv_dir / "manifest.json").exists():
+                manifest = json.loads((args.csv_dir / "manifest.json").read_text())
+                snapshot = manifest.get("datasets", {}).get(symbol)
+                if snapshot:
+                    import hashlib
+
+                    if (
+                        hashlib.sha256(
+                            (args.csv_dir / f"{symbol}.csv").read_bytes()
+                        ).hexdigest()
+                        != snapshot["sha256"]
+                    ):
+                        raise ValueError("Input snapshot checksum mismatch")
+                raw.attrs.update(
+                    retrieved_at=manifest.get("retrieved_at"), input_snapshot=snapshot
+                )
             report, model = evaluate(
                 raw,
                 symbol,

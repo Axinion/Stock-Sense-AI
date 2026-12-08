@@ -1,9 +1,11 @@
 """Safe inference; explicit CLI training; shared feature transform."""
 
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 from config import settings
+from services.cache import TTLCache
 from services.market import market, next_session
 from services.symbols import canonical_symbol
 
@@ -11,10 +13,21 @@ from models.evaluation import aligned_proba, temperature
 from models.features import FEATURES, engineer_features, generate_labels
 from models.registry import load
 
+_prediction_cache = TTLCache(settings.cache_size, settings.cache_ttl)
+
 
 def predict(ticker: str) -> dict:
     symbol = canonical_symbol(ticker)
     raw = market.history(symbol, full=True)
+    model, metadata = (None, None) if settings.demo else load(symbol)
+    version = "synthetic-prior-v1" if settings.demo else metadata["version"]
+    fingerprint = hashlib.sha256(
+        raw.to_numpy().tobytes() + raw.index.asi8.tobytes()
+    ).hexdigest()
+    cache_key = f"{symbol}:{version}:{fingerprint}:{settings.demo}"
+    cached = _prediction_cache.get(cache_key)
+    if cached is not None:
+        return {**cached, "prediction_cache_hit": True}
     features = engineer_features(raw)
     origin = raw.index[-1]
     if origin not in features.index or features.loc[origin].isna().any():
@@ -27,7 +40,6 @@ def predict(ticker: str) -> dict:
         probs = np.bincount(labels, minlength=3) / len(labels)
         version, metadata = "synthetic-prior-v1", None
     else:
-        model, metadata = load(symbol)
         if metadata["simulated"]:
             raise ValueError("Synthetic model cannot be used in live mode")
         probs = temperature(
@@ -36,7 +48,7 @@ def predict(ticker: str) -> dict:
         )[0]
         version = metadata["version"]
     now = datetime.now(timezone.utc)
-    return {
+    payload = {
         "ticker": symbol,
         "prediction": ["DOWN", "SIDEWAYS", "UP"][int(np.argmax(probs))],
         "confidence": float(max(probs)),
@@ -73,4 +85,7 @@ def predict(ticker: str) -> dict:
         "expires_at": (now + timedelta(seconds=settings.cache_ttl)).isoformat(),
         "cache_note": "Expires at expires_at; refreshed from completed bars only",
         **raw.attrs,
+        "prediction_cache_hit": False,
     }
+    _prediction_cache.set(cache_key, payload)
+    return payload

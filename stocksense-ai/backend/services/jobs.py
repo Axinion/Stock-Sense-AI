@@ -32,7 +32,9 @@ class TrainingJobs:
         self.active = {}
         self.directory = settings.data_dir / "jobs"
         self.directory.mkdir(parents=True, exist_ok=True)
-        for path in self.directory.glob("*.json"):
+        for path in sorted(
+            self.directory.glob("*.json"), key=lambda p: p.stat().st_mtime
+        )[-128:]:
             job = json.loads(path.read_text())
             if job["status"] in {"running", "queued"}:
                 job.update(
@@ -62,6 +64,17 @@ class TrainingJobs:
                 "status": "queued",
                 "created_at": timestamp(),
             }
+            if len(self.jobs) >= 128:
+                oldest = next(
+                    (
+                        k
+                        for k, v in self.jobs.items()
+                        if v["status"] not in {"queued", "running"}
+                    ),
+                    None,
+                )
+                if oldest is not None:
+                    self.jobs.pop(oldest)
             self.jobs[job["id"]] = job
             self.active[symbol] = job["id"]
             self.persist(job)

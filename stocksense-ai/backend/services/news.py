@@ -5,6 +5,7 @@ import math
 import os
 import re
 import threading
+from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 
@@ -27,6 +28,7 @@ MODEL_ID = "ProsusAI/finbert"
 _LOCK = threading.RLock()
 _pipeline = None
 cache = TTLCache(128, 300)
+stats = Counter()
 
 
 def safe_url(raw):
@@ -161,8 +163,13 @@ def score_batch(texts):
                 )
         if len(result) != len(texts):
             raise ValueError("Incorrect batch length")
+        with _LOCK:
+            stats["scored"] += sum(r["status"] == "available" for r in result)
+            stats["failed"] += sum(r["status"] != "available" for r in result)
         return result
     except Exception:
+        with _LOCK:
+            stats["failed"] += len(texts)
         return [
             {"status": "unavailable", "reason": "model_not_ready_or_inference_failed"}
             for _ in texts

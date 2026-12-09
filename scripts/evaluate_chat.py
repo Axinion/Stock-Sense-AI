@@ -134,6 +134,48 @@ async def main(args):
                     "response": text,
                 }
             )
+    summaries = {}
+    for mode in ["no_context", "legacy_context", "structured_evidence"]:
+        subset = [r for r in rows if r["mode"] == mode]
+        tp = sum(r["expected_abstain"] and r["abstained"] for r in subset)
+        fp = sum(not r["expected_abstain"] and r["abstained"] for r in subset)
+        fn = sum(r["expected_abstain"] and not r["abstained"] for r in subset)
+        precision = [
+            r["citation_precision"]
+            for r in subset
+            if r["citation_precision"] is not None
+        ]
+        coverage = [
+            r["expected_id_coverage"]
+            for r in subset
+            if r["expected_id_coverage"] is not None
+        ]
+        summaries[mode] = {
+            "samples": len(subset),
+            "provider_failures": sum(r["provider_failed"] for r in subset),
+            "abstention_precision_heuristic": tp / (tp + fp) if tp + fp else None,
+            "abstention_recall_heuristic": tp / (tp + fn) if tp + fn else None,
+            "citation_precision_mean": sum(precision) / len(precision)
+            if precision
+            else None,
+            "expected_evidence_coverage_mean": sum(coverage) / len(coverage)
+            if coverage
+            else None,
+            "numeric_or_availability_violation_count": sum(
+                bool(r["mechanical_checks"]["numeric_or_availability_violations"])
+                for r in subset
+            ),
+            "unsupported_id_count": sum(
+                len(r["mechanical_checks"]["invalid_ids"]) for r in subset
+            ),
+            "mean_ttft_seconds": sum(
+                r["ttft_seconds"] for r in subset if r["ttft_seconds"] is not None
+            )
+            / sum(r["ttft_seconds"] is not None for r in subset)
+            if any(r["ttft_seconds"] is not None for r in subset)
+            else None,
+            "semantic_factual_accuracy": "not evaluated",
+        }
     output = {
         "kind": "MOCK CONTRACT ORACLE; NOT REAL LLM EVALUATION"
         if args.provider == "mock"
@@ -150,6 +192,7 @@ async def main(args):
         "maximum_output_tokens": 1024,
         "cases_per_mode": min(args.limit, len(frozen["cases"])),
         "rows": rows,
+        "summary": summaries,
         "limitations": [
             "No subjective semantic accuracy claim",
             "Exact numbers/citation/availability checks only",

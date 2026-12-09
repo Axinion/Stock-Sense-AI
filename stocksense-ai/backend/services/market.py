@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import random
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Protocol
 
@@ -184,6 +185,7 @@ class Provider:
 
     def __init__(self):
         self.cache = TTLCache(settings.cache_size, settings.cache_ttl)
+        self.stats = Counter()
 
     @property
     def source(self):
@@ -216,6 +218,8 @@ class Provider:
             cached = self.cache.get(key)
             if cached is not None:
                 return cached.copy()
+            started = time.perf_counter()
+            self.stats["fetches"] += 1
             if settings.demo:
                 d = synthetic(symbol)
                 if interval not in {"1d", "1wk", "1mo"}:
@@ -236,6 +240,7 @@ class Provider:
                         )
                         break
                     except Exception as exc:
+                        self.stats["upstream_errors"] += 1
                         if (
                             "RateLimit" not in type(exc).__name__
                             and "Timeout" not in type(exc).__name__
@@ -296,6 +301,9 @@ class Provider:
                 aggregation="period-to-date from completed daily bars"
                 if interval in {"1wk", "1mo"}
                 else None,
+            )
+            self.stats["successful_fetch_seconds_total"] += (
+                time.perf_counter() - started
             )
             self.cache.set(key, d.copy())
             return d

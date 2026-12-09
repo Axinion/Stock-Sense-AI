@@ -183,12 +183,49 @@ def create_app():
 
     @app.get("/api/metrics")
     def metrics():
-        from services.market import market
+        from collections import Counter
+        from datetime import datetime, timezone
 
+        from models.price_predictor import _prediction_cache
+        from services.chat import status_cache
+        from services.market import market
+        from services.news import stats as sentiment_stats
+
+        ages = []
+        for pointer in list((settings.data_dir / "registry").glob("*/current.json"))[
+            :128
+        ]:
+            try:
+                from models.registry import load
+
+                _, metadata = load(pointer.parent.name)
+                ages.append(
+                    max(
+                        0,
+                        (
+                            datetime.now(timezone.utc)
+                            - datetime.fromisoformat(metadata["trained_at"])
+                        ).total_seconds(),
+                    )
+                )
+            except (OSError, ValueError, KeyError):
+                continue
         return {
             "requests": dict(app.state.metrics),
             "market_cache": {"hits": market.cache.hits, "misses": market.cache.misses},
             "training_active": len(app.state.jobs.active),
+            "training_states": dict(
+                Counter(j["status"] for j in app.state.jobs.jobs.values())
+            ),
+            "market_provider": dict(market.stats),
+            "sentiment": dict(sentiment_stats),
+            "prediction_cache": {
+                "hits": _prediction_cache.hits,
+                "misses": _prediction_cache.misses,
+            },
+            "provider_status_cached": status_cache.get("status"),
+            "active_model_count": len(ages),
+            "oldest_active_model_age_seconds": max(ages) if ages else None,
             "telemetry": "local aggregate only; no prompts or financial records",
         }
 

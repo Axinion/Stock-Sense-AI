@@ -74,6 +74,7 @@ async def post_message(body: ChatRequest, request: Request):
                     raise ValueError("Output bound exceeded")
             return final_payload(text, provider, body.ticker, evidence, ctx)
     except Exception:
+        request.app.state.metrics["chat_failures"] += 1
         raise HTTPException(
             503,
             "Research provider unavailable or timed out; no provider fallback occurred",
@@ -127,8 +128,10 @@ async def post_stream(body: ChatRequest, request: Request):
                 result = final_payload(text, provider, body.ticker, evidence, ctx)
                 yield sse("completion", {"done": True, **result})
         except asyncio.CancelledError:
+            request.app.state.metrics["chat_cancellations"] += 1
             raise
         except Exception:
+            request.app.state.metrics["chat_failures"] += 1
             yield sse(
                 "error",
                 {

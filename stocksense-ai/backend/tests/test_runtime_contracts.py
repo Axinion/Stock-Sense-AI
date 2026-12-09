@@ -395,3 +395,23 @@ def test_nonfinite_optional_fundamentals_and_unsupported_exchange(monkeypatch):
     assert q["market_cap"] is None and q["pe_ratio"] is None
     with pytest.raises(ValueError):
         market.history("SHOP.TO")
+
+
+def test_aggregate_telemetry_excludes_financial_records(client):
+    client.post(
+        "/api/journal/trades",
+        json={
+            "ticker": "AAPL",
+            "action": "BUY",
+            "quantity": "2",
+            "price_per_share": "100",
+            "date": "2026-01-02",
+            "notes": "private-fixture-note",
+        },
+    )
+    client.get("/api/stocks/quote/AAPL")
+    data = client.get("/api/metrics").json()
+    assert data["market_provider"]["fetches"] > 0
+    assert data["active_model_count"] == 0
+    assert "private-fixture-note" not in json.dumps(data)
+    assert "AAPL" not in json.dumps(data)

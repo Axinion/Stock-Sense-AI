@@ -21,7 +21,7 @@ export function RSIPanel({ data }) {
         <LineChart data={rows} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
           <ReferenceArea y1={70} y2={100} fill="rgba(252, 129, 129, 0.15)" />
           <ReferenceArea y1={0} y2={30} fill="rgba(72, 187, 120, 0.15)" />
-          <XAxis dataKey="idx" type="number" hide />
+          <XAxis dataKey="idx" type="number" domain={['dataMin', 'dataMax']} hide />
           <YAxis
             domain={[0, 100]}
             ticks={[0, 30, 70, 100]}

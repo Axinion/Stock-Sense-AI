@@ -21,7 +21,7 @@ export function MACDPanel({ data }) {
       <ResponsiveContainer width="100%" height={120}>
         <ComposedChart data={rows} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="#21262D" vertical={false} strokeDasharray="3 3" />
-          <XAxis dataKey="idx" type="number" hide />
+          <XAxis dataKey="idx" type="number" domain={['dataMin', 'dataMax']} hide />
           <YAxis
             width={44}
             stroke="#8B949E"

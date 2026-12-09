@@ -19,6 +19,8 @@ test('keyless dashboard, chart, news and evidence-grounded chat', async ({ page 
   await expect(page.getByRole('region',{ name:'Price prediction' })).toContainText('SIMULATED')
   await expect(page.getByRole('region',{ name:'News sentiment' })).toContainText('3/3 articles scored')
   await expect(page.getByRole('img',{ name:/USD OHLCV chart/ })).toBeVisible()
+  const rsiCurve = page.getByRole('img', { name:/RSI daily series/ }).locator('.recharts-line-curve')
+  await expect.poll(() => rsiCurve.evaluate((el) => el.getBBox().width)).toBeGreaterThan(400)
   await page.screenshot({ path:'../../docs/assets/offline-demo.png', fullPage:true })
   await page.goto('/chat')
   await page.getByRole('textbox',{ name:'Chat message' }).fill('price summary')

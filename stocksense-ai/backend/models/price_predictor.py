@@ -20,6 +20,14 @@ def predict(ticker: str) -> dict:
     symbol = canonical_symbol(ticker)
     raw = market.history(symbol, full=True)
     model, metadata = (None, None) if settings.demo else load(symbol)
+    if metadata is not None:
+        manifest = metadata["report"]["data_manifest"]
+        if str(raw.index[0].date()) != manifest["start"][:10]:
+            raise ValueError(
+                "Training/inference history origins differ; recursive indicator initialization is incompatible"
+            )
+        if metadata["report"].get("horizon_sessions", 1) != 1:
+            raise ValueError("Unsupported model forecast horizon")
     version = "synthetic-prior-v1" if settings.demo else metadata["version"]
     fingerprint = hashlib.sha256(
         raw.to_numpy().tobytes() + raw.index.asi8.tobytes()
@@ -59,7 +67,7 @@ def predict(ticker: str) -> dict:
         "as_of": origin.date().isoformat(),
         "target_session": next_session(origin).date().isoformat(),
         "horizon_sessions": 1,
-        "threshold": 0.005,
+        "threshold": metadata["report"].get("threshold", 0.005) if metadata else 0.005,
         "model_version": version,
         "status": "simulated baseline" if settings.demo else "experimental",
         "calibration": "not calibrated"

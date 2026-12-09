@@ -54,6 +54,7 @@ def test_live_inference_registry_and_cache(raw, monkeypatch):
     report = {
         "temperature": 1.0,
         "simulated": False,
+        "data_manifest": {"start": str(raw.index[0])},
         "holdout": {
             "start": "test fixture",
             "end": "test fixture",
@@ -72,6 +73,10 @@ def test_live_inference_registry_and_cache(raw, monkeypatch):
     assert result["model_version"] == meta["version"]
     assert np.isclose(sum(result["probabilities"].values()), 1)
     assert predict("AAPL")["prediction_cache_hit"]
+    shifted = raw.iloc[1:].copy()
+    monkeypatch.setattr(market, "history", lambda *a, **kw: shifted)
+    with pytest.raises(ValueError, match="history origins differ"):
+        predict("AAPL")
     bad = raw.copy()
     bad.iloc[-25:, 4] = 0
     monkeypatch.setattr(market, "history", lambda *a, **kw: bad.copy())

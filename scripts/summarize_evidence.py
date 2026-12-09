@@ -161,11 +161,11 @@ lines += [
     "",
     "## Research assistant",
     "",
-    "60 authored synthetic cases cover ten categories. Three prompt modes yield 180 mock oracle rows, explicitly not real LLM evaluations. [Frozen cases](../stocksense-ai/evaluation/chat-cases-v1.json), [mock contracts](../stocksense-ai/evaluation/results/chat-contract-v1.json), and [real local availability check](../stocksense-ai/evaluation/results/chat-local-availability-v2.json). Ollama/configured model unavailable; cloud was never called. Subjective labels and semantic factuality await human review. Keyword abstention and exact-number checks cannot establish semantic correctness.",
+    "60 authored synthetic cases cover ten categories. Three prompt modes yield 180 mock oracle rows, explicitly not real LLM evaluations. [Frozen cases](../stocksense-ai/evaluation/chat-cases-v1.json), [mock contracts](../stocksense-ai/evaluation/results/chat-contract-final-v2.json), and [real local availability check](../stocksense-ai/evaluation/results/chat-local-availability-v2.json). Ollama/configured model unavailable; cloud was never called. Subjective labels and semantic factuality await human review. Keyword abstention and exact-number checks cannot establish semantic correctness.",
     "",
     "## Operations",
     "",
-    "[Offline benchmark](../stocksense-ai/evaluation/results/benchmark-final-v3.json) uses isolated temporary state and forbids network. Twenty measured requests per endpoint at concurrency four after three warmups. It excludes real socket/proxy/provider latency and makes no before/after improvement or SLA claim. See the runbook for remaining container/hosted-CI verification.",
+    "[Offline benchmark](../stocksense-ai/evaluation/results/benchmark-release-v4.json) uses isolated temporary state and forbids network. Twenty measured requests per endpoint at concurrency four after three warmups. It excludes real socket/proxy/provider latency and makes no before/after improvement or SLA claim. See the runbook for remaining container/hosted-CI verification.",
 ]
 # Derive date text accurately from the saved protocol rather than assuming the last bar.
 lines[2] = lines[2].replace(

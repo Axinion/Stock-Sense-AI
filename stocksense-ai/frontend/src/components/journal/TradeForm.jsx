@@ -34,6 +34,7 @@ export default function TradeForm({
   onClose,
   onSubmit,
   onSuccess,
+  initialTrade = null,
   defaultTicker = '',
   defaultPricePerShare,
 }) {
@@ -58,26 +59,26 @@ export default function TradeForm({
 
   useEffect(() => {
     if (!isOpen) return
-    setTicker(String(defaultTicker || '').toUpperCase().slice(0, 20))
-    setAction('BUY')
-    setDate(new Date().toISOString().slice(0, 10))
-    setQuantity('')
+    setTicker(String(initialTrade?.ticker || defaultTicker || '').toUpperCase().slice(0, 20))
+    setAction(initialTrade?.action || 'BUY')
+    setDate(initialTrade?.date || new Date().toISOString().slice(0, 10))
+    setQuantity(initialTrade ? String(initialTrade.quantity) : '')
     const p =
-      defaultPricePerShare != null && defaultPricePerShare !== ''
+      initialTrade ? Number(initialTrade.price_per_share) : defaultPricePerShare != null && defaultPricePerShare !== ''
         ? Number(defaultPricePerShare)
         : NaN
     if (!!Number.isFinite(p) && p > 0) {
-      setPricePerShare(p.toFixed(2))
+      setPricePerShare(initialTrade ? String(initialTrade.price_per_share) : p.toFixed(2))
     } else {
       setPricePerShare('')
     }
-    setNotes('')
-    setFees('0')
+    setNotes(initialTrade?.notes || '')
+    setFees(String(initialTrade?.fees || 0))
     setQuote(null)
     setSubmitError(null)
     setFieldErrors({})
     setFutureDateWarn(false)
-  }, [isOpen, defaultTicker, defaultPricePerShare])
+  }, [isOpen, defaultTicker, defaultPricePerShare, initialTrade])
 
   useEffect(() => {
     if (!isOpen) return
@@ -199,7 +200,7 @@ export default function TradeForm({
             <M.div
               ref={dialogRef}
               role="dialog"
-              aria-label="Log trade"
+              aria-label={initialTrade ? 'Edit trade' : 'Log trade'}
               aria-modal="true"
               className="w-full max-w-[480px] rounded-t-2xl bg-[#161B22] shadow-2xl ring-1 ring-navy-border"
               initial={{ y: '100%' }}
@@ -209,7 +210,7 @@ export default function TradeForm({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-navy-border px-5 py-4">
-                <h2 className="text-lg font-semibold text-white">Log trade</h2>
+                <h2 className="text-lg font-semibold text-white">{initialTrade ? 'Edit trade' : 'Log trade'}</h2>
                 <button
                   type="button"
                   onClick={onClose}
@@ -232,6 +233,7 @@ export default function TradeForm({
                 <input
                   type="text"
                   aria-label="Ticker"
+                  disabled={!!initialTrade}
                   value={ticker}
                   onChange={(e) => setTicker(e.target.value.toUpperCase().replace(/[^A-Z0-9.^-]/g, '').slice(0, 20))}
                   placeholder="AAPL"
@@ -272,6 +274,7 @@ export default function TradeForm({
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
+                      disabled={!!initialTrade}
                       onClick={() => setAction('BUY')}
                       className={`flex-1 rounded-full border px-4 py-2 text-sm font-medium transition ${
                         action === 'BUY'
@@ -283,6 +286,7 @@ export default function TradeForm({
                     </button>
                     <button
                       type="button"
+                      disabled={!!initialTrade}
                       onClick={() => setAction('SELL')}
                       className={`flex-1 rounded-full border px-4 py-2 text-sm font-medium transition ${
                         action === 'SELL'
@@ -398,7 +402,7 @@ export default function TradeForm({
                       <span />
                     </span>
                   )}
-                  {action === 'BUY' ? 'Log BUY Trade' : 'Log SELL Trade'}
+                  {initialTrade ? 'Save changes' : action === 'BUY' ? 'Log BUY Trade' : 'Log SELL Trade'}
                 </button>
               </form>
             </M.div>

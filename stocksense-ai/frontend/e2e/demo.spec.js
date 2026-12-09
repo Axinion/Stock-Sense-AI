@@ -54,6 +54,13 @@ test('watchlist persistence, journal FIFO, export and delete through UI', async 
   expect(rows[0].fees).toBe(1)
   const csv=await request.get('http://127.0.0.1:8000/api/journal/export')
   expect(await csv.text()).toContain('AAPL')
+  await page.getByTitle('Edit trade', { exact:true }).click()
+  const edit = page.getByRole('dialog', { name:'Edit trade' })
+  await edit.getByRole('spinbutton', { name:'Quantity', exact:true }).fill('3')
+  await edit.getByRole('button', { name:'Save changes' }).click()
+  await expect(edit).not.toBeVisible()
+  const updated = (await (await request.get('http://127.0.0.1:8000/api/journal/trades')).json()).trades
+  expect(updated[0].quantity).toBe(3)
   const id=rows[0].id
   expect(id).toBeGreaterThan(0)
   await page.reload()

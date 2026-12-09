@@ -21,7 +21,7 @@ function formatDate(iso) {
   return dateFmt.format(d)
 }
 
-export default function TradesTable({ trades, onDelete, loading, onEmptyLogTrade }) {
+export default function TradesTable({ trades, onDelete, onEdit, loading, onEmptyLogTrade }) {
   const [tickerFilter, setTickerFilter] = useState('')
   const [actionFilter, setActionFilter] = useState('all')
   const [sort, setSort] = useState('date-desc')
@@ -152,7 +152,7 @@ export default function TradesTable({ trades, onDelete, loading, onEmptyLogTrade
               <th className="px-4 py-3 text-right font-medium">Price</th>
               <th className="px-4 py-3 text-right font-medium">Total</th>
               <th className="px-4 py-3 font-medium">Notes</th>
-              <th className="px-4 py-3 text-center font-medium">Delete</th>
+              <th className="px-4 py-3 text-center font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -224,6 +224,7 @@ export default function TradesTable({ trades, onDelete, loading, onEmptyLogTrade
                       {short || '—'}
                     </td>
                     <td className="px-4 py-2.5 text-center">
+                      <button type="button" title="Edit trade" aria-label={`Edit trade ${row.id}`} onClick={() => onEdit?.(row)} className="mr-2 text-teal">Edit</button>
                       <button
                         type="button"
                         onClick={() => handleDeleteClick(row.id)}

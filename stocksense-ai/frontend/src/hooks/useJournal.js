@@ -75,6 +75,13 @@ export function useJournal() {
     [fetchTrades, fetchPortfolio, fetchStats, toast],
   )
 
+  const updateTrade = useCallback(async (id, tradeData) => {
+    setError(null)
+    await axios.put(`/api/journal/trades/${id}`, tradeData)
+    await Promise.all([fetchTrades(), fetchPortfolio(), fetchStats()])
+    toast.success('Trade updated')
+  }, [fetchTrades, fetchPortfolio, fetchStats, toast])
+
   const deleteTrade = useCallback(async (id) => {
     let before = []
     setTrades((t) => {
@@ -119,6 +126,7 @@ export function useJournal() {
     refreshingPortfolio,
     lastPortfolioAt,
     addTrade,
+    updateTrade,
     deleteTrade,
     refreshPortfolio,
   }

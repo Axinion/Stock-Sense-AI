@@ -5,10 +5,10 @@ import json
 import sys
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "stocksense-ai/backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stocksense-ai/backend"))
 from models.plotting import reliability_plot
 
+root = Path(__file__).resolve().parents[1]
 output = root / "stocksense-ai/evaluation/results/calibration-plots-final"
 if output.exists():
     raise SystemExit("Refusing to overwrite immutable plot directory")

@@ -38,3 +38,5 @@ stocksense-ai/backend/data/**
 !stocksense-ai/backend/data/.gitkeep
 stocksense-ai/frontend/test-results/
 stocksense-ai/frontend/playwright-report/
+
+coverage.json

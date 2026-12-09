@@ -53,6 +53,16 @@ def post_train(ticker: Symbol, request: Request):
         raise HTTPException(429, "Training queue full") from None
 
 
+@router.post("/train/jobs/{job_id}/cancel", status_code=202)
+def cancel_training(job_id: str, request: Request):
+    if not settings.training_enabled or settings.public:
+        raise HTTPException(403, "Training control disabled")
+    try:
+        return request.app.state.jobs.cancel(job_id)
+    except KeyError:
+        raise HTTPException(404, "Training job not found") from None
+
+
 @router.get("/{ticker}")
 def get_prediction(ticker: Symbol):
     try:

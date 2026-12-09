@@ -139,6 +139,49 @@ class MarketProvider(Protocol):
 
 
 class Provider:
+    def ticker(self, symbol):
+        import yfinance as yf
+        from curl_cffi.requests import Session
+
+        timeout = settings.provider_timeout
+
+        class BoundedSession(Session):
+            def request(self, method, url, **kwargs):
+                value = kwargs.get("timeout", timeout)
+                kwargs["timeout"] = (
+                    tuple(min(float(v), timeout) for v in value)
+                    if isinstance(value, tuple)
+                    else min(float(value or timeout), timeout)
+                )
+                return super().request(method, url, **kwargs)
+
+        if not hasattr(self, "session"):
+            self.session = BoundedSession(impersonate="chrome")
+        yf.set_tz_cache_location(str(settings.data_dir / "yfinance-cache"))
+        return yf.Ticker(symbol, session=self.session)
+
+    def profile(self, symbol):
+        symbol = canonical_symbol(symbol)
+        with self.cache.lock:
+            hit = self.cache.get(f"profile:{symbol}:{settings.demo}")
+            if hit is not None:
+                return hit
+            if settings.demo:
+                result = {"longName": symbol, "currency": "USD", "status": "synthetic"}
+            else:
+                try:
+                    result = self.ticker(symbol).info or {}
+                    result["status"] = "available"
+                except Exception:
+                    result = {"status": "unavailable"}
+            self.cache.set(f"profile:{symbol}:{settings.demo}", result)
+            return result
+
+    def close(self):
+        if hasattr(self, "session"):
+            self.session.close()
+            del self.session
+
     def __init__(self):
         self.cache = TTLCache(settings.cache_size, settings.cache_ttl)
 
@@ -162,6 +205,12 @@ class Provider:
         symbol = canonical_symbol(symbol)
         if period not in PERIODS or interval not in INTERVALS:
             raise ValueError("Unsupported period/interval")
+        if "." in symbol or (
+            symbol.startswith("^") and symbol not in {"^GSPC", "^DJI", "^IXIC"}
+        ):
+            raise ValueError(
+                "Only US symbols and ^GSPC/^DJI/^IXIC indices are supported by the USD/XNYS provider"
+            )
         key = f"{symbol}:{period}:{interval}:{full}:{adjusted}:{settings.demo}"
         with self.cache.lock:
             cached = self.cache.get(key)
@@ -172,15 +221,13 @@ class Provider:
                 if interval not in {"1d", "1wk", "1mo"}:
                     raise ValueError("Demo supports daily/weekly/monthly charts only")
             else:
-                import yfinance as yf
-
                 d = None
                 for attempt in range(2):
                     try:
                         options = (
                             {"start": "2015-01-02"} if full else {"period": period}
                         )
-                        d = yf.Ticker(symbol).history(
+                        d = self.ticker(symbol).history(
                             **options,
                             interval="1d" if interval in {"1wk", "1mo"} else interval,
                             auto_adjust=adjusted,
@@ -210,7 +257,7 @@ class Provider:
                     raise ValueError("No completed bars")
             except (ValueError, TypeError, AttributeError):
                 raise MarketUnavailable("No valid completed bars") from None
-            if not full:
+            if not full and daily:
                 d = d.tail(PERIODS[period])
             as_of = d.index[-1]
             if interval in {"1wk", "1mo"}:
@@ -257,18 +304,21 @@ class Provider:
         symbol = canonical_symbol(symbol)
         d = self.history(symbol, period="1y", adjusted=False)
         last = d.iloc[-1]
+        info = self.profile(symbol)
+        if info.get("currency") not in {None, "USD"}:
+            raise MarketUnavailable("Only USD valuation is supported")
         previous = float(d.Close.iloc[-2]) if len(d) > 1 else None
         return {
             "symbol": symbol,
-            "company_name": symbol,
+            "company_name": info.get("longName") or info.get("shortName") or symbol,
             "current_price": float(last.Close),
             "previous_close": previous,
             "open": float(last.Open),
             "day_high": float(last.High),
             "day_low": float(last.Low),
             "volume": float(last.Volume),
-            "market_cap": None,
-            "pe_ratio": None,
+            "market_cap": info.get("marketCap"),
+            "pe_ratio": info.get("trailingPE"),
             "fifty_two_week_high": float(d.High.max()),
             "fifty_two_week_low": float(d.Low.min()),
             "percent_change": (float(last.Close) / previous - 1) * 100

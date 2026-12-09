@@ -51,7 +51,7 @@ function historyToChartData(history) {
     }))
 }
 
-function buildIndicatorRows(indicators) {
+function buildIndicatorRows(indicators, history) {
   if (!indicators?.timestamps?.length) {
     return { rsiData: [], macdData: [] }
   }
@@ -63,15 +63,19 @@ function buildIndicatorRows(indicators) {
 
   const rsiData = []
   const macdData = []
+  const first = history?.[0]?.timestamp
+  const last = history?.at(-1)?.timestamp
   for (let i = 0; i < ts.length; i++) {
+    if (first != null && Math.floor(ts[i]/86400000) < Math.floor(first/86400000)) continue
+    if (last != null && Math.floor(ts[i]/86400000) > Math.floor(last/86400000)) continue
     const r = rsi[i]
     rsiData.push({
-      idx: i,
+      idx: ts[i],
       rsi: r == null || Number.isNaN(Number(r)) ? null : Number(r),
     })
     const h = histogram[i]
     macdData.push({
-      idx: i,
+      idx: ts[i],
       macd: macd[i] == null || Number.isNaN(Number(macd[i])) ? null : Number(macd[i]),
       signal: signal[i] == null || Number.isNaN(Number(signal[i])) ? null : Number(signal[i]),
       histogram: h == null || Number.isNaN(Number(h)) ? null : Number(h),
@@ -260,8 +264,8 @@ export default function ChartPage() {
 
   const chartData = useMemo(() => historyToChartData(history), [history])
   const { rsiData, macdData } = useMemo(
-    () => buildIndicatorRows(indicators),
-    [indicators],
+    () => buildIndicatorRows(indicators, history),
+    [indicators, history],
   )
 
   const changeUsd =
@@ -282,6 +286,7 @@ export default function ChartPage() {
           style={{ animationDelay: '1.4s' }}
         />
       </div>
+      <p className="text-xs text-muted">USD · chart split/dividend adjusted; quote is unadjusted completed close. Session-date axis in UTC. As of {quote?.as_of ?? 'unavailable'}. {quote?.stale ? 'Stale data.' : ''}</p>
       <SuccessBurst show={burst} x="22%" y="16%" />
       {loading && (
         <div className="mx-auto max-w-6xl space-y-4">

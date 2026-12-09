@@ -17,7 +17,7 @@ export function PredictionBadge({ ticker }) {
         {['up','sideways','down'].map((label,i) => <div key={label} title={`${label}: ${(p.probabilities[label]*100).toFixed(1)}%`} className={['bg-success','bg-yellow-400','bg-danger'][i]} style={{ width:`${p.probabilities[label]*100}%` }} />)}
       </div>
       <p>{Object.entries(p.probabilities).map(([k,v]) => `${k} ${(v*100).toFixed(1)}%`).join(' · ')}</p>
-      <dl className="mt-3 space-y-1">
+      <details className="mt-3"><summary className="cursor-pointer text-teal">Forecast provenance and evaluation</summary><dl className="mt-2 space-y-1">
         <div>Origin: {p.forecast_origin} after close</div>
         <div>Target session: {p.target_session}</div>
         <div>Horizon: {p.horizon_sessions} trading session · threshold ±{p.threshold*100}%</div>
@@ -25,7 +25,7 @@ export function PredictionBadge({ ticker }) {
         <div>Held-out accuracy: {p.model_accuracy == null ? 'unavailable' : `${(p.model_accuracy*100).toFixed(1)}%`}</div>
         <div>Majority baseline: {p.baseline_accuracy == null ? 'unavailable' : `${(p.baseline_accuracy*100).toFixed(1)}%`}</div>
         {p.evaluation_interval ? <div>Evaluation: {p.evaluation_interval.join(' to ')}</div> : null}
-      </dl>
+      </dl></details>
       <p className="mt-3">{p.cache_note}</p>
     </> : null}
     {config?.training_enabled ? <button disabled={trainingStatus==='training'} onClick={retrain} className="mt-3 rounded border border-teal px-2 py-1 text-teal">{trainingStatus==='training' ? 'Training…' : 'Start research training'}</button> : <p className="mt-3">Training disabled in this session.</p>}

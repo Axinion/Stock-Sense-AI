@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from persistence.database import init_db
 from routes import ai_chat, health, journal, prediction, sentiment, stocks
 from services.jobs import TrainingJobs
-from services.market import MarketUnavailable
+from services.market import MarketUnavailable, market
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("stocksense")
@@ -48,6 +48,7 @@ def create_app():
         app.state.rate = {}
         yield
         await asyncio.to_thread(app.state.jobs.close)
+        market.close()
 
     app = FastAPI(title="StockSense AI", version="0.2.0", lifespan=lifespan)
     app.add_middleware(
@@ -92,7 +93,7 @@ def create_app():
             # Local single-owner/public demo coarse global budget, fixed cardinality.
             bucket = int(time.monotonic() // 60)
             if app.state.rate.get("bucket") != bucket:
-                app.state.rate = {"bucket": bucket, "count": 0}
+                app.state.rate.update(bucket=bucket, count=0)
             app.state.rate["count"] += 1
             if app.state.rate["count"] > 60:
                 return error(
@@ -100,6 +101,21 @@ def create_app():
                     429,
                     "RATE_LIMIT",
                     "Research/training request budget exceeded; retry next minute",
+                )
+        if request.url.path.startswith(("/api/stocks/", "/api/sentiment/")):
+            bucket = int(time.monotonic() // 60)
+            if app.state.rate.get("market_bucket") != bucket:
+                app.state.rate["market_bucket"], app.state.rate["market_count"] = (
+                    bucket,
+                    0,
+                )
+            app.state.rate["market_count"] += 1
+            if app.state.rate["market_count"] > 120:
+                return error(
+                    request,
+                    429,
+                    "RATE_LIMIT",
+                    "Market request budget exceeded; retry next minute",
                 )
         try:
             response = await call_next(request)

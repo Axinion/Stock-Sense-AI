@@ -15,7 +15,7 @@ export function RSIPanel({ data }) {
   const rows = Array.isArray(data) ? data : []
 
   return (
-    <div className="relative h-[120px] w-full">
+    <div role="img" aria-label={`RSI daily series: ${rows.length} observations; missing values are gaps`} className="relative h-[120px] w-full">
       <span className="absolute left-2 top-1 z-10 text-xs text-muted">RSI (14)</span>
       <ResponsiveContainer width="100%" height={120}>
         <LineChart data={rows} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>

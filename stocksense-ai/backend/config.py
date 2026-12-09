@@ -42,6 +42,10 @@ class Settings(BaseSettings):
             or parsed.password
         ):
             raise ValueError("Invalid operator-controlled Ollama endpoint")
+        if self.environment == "production" and not self.public:
+            raise ValueError(
+                "Production requires read-only public demo; authenticated owner hosting is not implemented"
+            )
         if self.public and (not self.demo or self.training_enabled):
             raise ValueError(
                 "Public mode requires read-only demo and disabled training"

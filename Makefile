@@ -13,7 +13,8 @@ demo: setup
 	$(PY) scripts/demo.py
 
 test:
-	$(PY) -m pytest --cov=stocksense-ai/backend --cov-report=term-missing --cov-report=xml
+	$(PY) -m pytest --cov=stocksense-ai/backend --cov-report=term-missing --cov-report=json --cov-report=xml
+	$(PY) scripts/check_coverage.py
 	npm --prefix $(FE) test
 
 lint:

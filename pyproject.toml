@@ -6,7 +6,7 @@ dependencies = [
   "fastapi==0.165.2", "uvicorn==0.34.2", "python-dotenv==1.2.4",
   "pydantic-settings==2.9.1", "httpx==0.28.1", "pandas==2.2.3",
   "numpy==2.2.5", "scikit-learn==1.6.1", "xgboost==3.0.0",
-  "yfinance==0.2.65", "exchange-calendars==4.11.1"
+  "yfinance==0.2.65", "curl-cffi==0.17.0", "exchange-calendars==4.11.1"
 ]
 [project.optional-dependencies]
 sentiment = ["transformers==5.27.0", "torch==2.15.0"]
@@ -24,3 +24,6 @@ plugins = ["pydantic.mypy"]
 python_version = "3.11"
 ignore_missing_imports = true
 files = ["stocksense-ai/backend/config.py", "stocksense-ai/backend/services/cache.py", "stocksense-ai/backend/services/symbols.py", "stocksense-ai/backend/services/evidence.py", "stocksense-ai/backend/persistence/ledger.py"]
+
+[tool.coverage.run]
+omit = ["*/tests/*", "*/__init__.py"]

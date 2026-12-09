@@ -14,12 +14,10 @@ def root():
 
 @router.get("/info/{ticker}")
 def get_ticker_info(ticker: Symbol):
-    # Unknown fundamentals remain unknown rather than forcing an unbounded info request.
+    info = market.profile(ticker)
     return {
-        "sector": None,
-        "industry": None,
-        "country": "US session calendar",
-        "exchange": None,
+        key: info.get(key)
+        for key in ["sector", "industry", "country", "exchange", "status"]
     }
 
 

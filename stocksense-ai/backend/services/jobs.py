@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -15,6 +16,10 @@ from services.symbols import canonical_symbol
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
+
+
+class TrainingCancelled(RuntimeError):
+    pass
 
 
 class QueueFull(RuntimeError):
@@ -81,13 +86,27 @@ class TrainingJobs:
             self.pool.submit(self.run, job, fn)
             return dict(job)
 
+    def cancel(self, job_id):
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if job is None:
+                raise KeyError(job_id)
+            if job["status"] in {"queued", "running"}:
+                job["cancel_requested"] = True
+                self.persist(job)
+            return dict(job)
+
     def run(self, job, fn):
         with self.lock:
             job.update(status="running", started_at=timestamp())
             self.persist(job)
         try:
+            if job.get("cancel_requested"):
+                raise TrainingCancelled()
             fn(job)
-            job["status"] = "succeeded"
+            job["status"] = "cancelled" if job.get("cancel_requested") else "succeeded"
+        except TrainingCancelled:
+            job["status"] = "cancelled"
         except Exception:
             job.update(
                 status="failed",
@@ -126,6 +145,22 @@ def train_child(job):
         cmd.extend(["--csv-dir", str(directory)])
     output.mkdir(parents=True)
     with (output / "training.log").open("w") as log:
-        subprocess.run(
-            cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=300
-        )
+        process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        start = time.monotonic()
+        try:
+            while process.poll() is None:
+                if job.get("cancel_requested"):
+                    raise TrainingCancelled()
+                if time.monotonic() - start > 300:
+                    raise subprocess.TimeoutExpired(cmd, 300)
+                time.sleep(0.1)
+            if process.returncode:
+                raise subprocess.CalledProcessError(process.returncode, cmd)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()

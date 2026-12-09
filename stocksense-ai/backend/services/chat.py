@@ -156,6 +156,7 @@ async def status():
     result = {
         "groq": bool(os.getenv("GROQ_API_KEY", "").strip()) and not settings.demo,
         "groq_state": "configuration only; no billable health probe",
+        "groq_model": settings.groq_model,
         "ollama": ollama,
         "active_service": "demo" if settings.demo else "ollama" if ollama else "none",
         "model": "deterministic mock"

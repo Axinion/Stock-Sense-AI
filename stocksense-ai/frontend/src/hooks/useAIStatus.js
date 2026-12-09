@@ -1,4 +1,5 @@
 import { modeHeaders } from '../api/mode'
+import { useSettingsStore } from '../store/useSettingsStore'
 import { useEffect, useState } from 'react'
 
 const defaultState = {
@@ -10,6 +11,7 @@ const defaultState = {
 }
 
 export function useAIStatus() {
+  const aiProvider = useSettingsStore((s) => s.aiProvider)
   const [state, setState] = useState(defaultState)
 
   useEffect(() => {
@@ -25,8 +27,8 @@ export function useAIStatus() {
         setState({
           groqAvailable: !!d.groq,
           ollamaAvailable: !!d.ollama,
-          activeService: d.active_service || 'none',
-          model: d.model ?? null,
+          activeService: d.active_service === 'demo' ? 'demo' : aiProvider === 'groq' ? (d.groq ? 'groq' : 'none') : d.active_service || 'none',
+          model: aiProvider === 'groq' && d.active_service !== 'demo' ? d.groq_model ?? null : d.model ?? null,
           loading: false,
         })
       } catch {
@@ -46,7 +48,7 @@ export function useAIStatus() {
       controller.abort()
       window.clearInterval(id)
     }
-  }, [])
+  }, [aiProvider])
 
   return state
 }

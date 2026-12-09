@@ -212,26 +212,50 @@ def fetch_articles(symbol, count):
                 }
             )
         return rows[:count]
-    key = os.getenv("NEWS_API_KEY", "").strip()
+    provider = settings.news_provider
+    key_name = "FREENEWSAPI_API_KEY" if provider == "freenewsapi" else "NEWS_API_KEY"
+    key = os.getenv(key_name, "").strip()
     if not key:
         return []
     query = " OR ".join(f'"{alias}"' for alias in ALIASES.get(symbol, [symbol]))
     try:
         with httpx.Client(timeout=settings.provider_timeout) as client:
-            response = client.get(
-                "https://newsapi.org/v2/everything",
-                headers={"X-Api-Key": key},
-                params={
-                    "q": query,
-                    "sortBy": "publishedAt",
-                    "pageSize": min(count, 20),
-                    "language": "en",
-                },
-            )
-            response.raise_for_status()
-            articles = normalize_articles(
-                [response.json().get("articles", [])], symbol, count
-            )
+            if provider == "freenewsapi":
+                # The list API returns headline metadata only, without original URLs.
+                # One request per refresh; do not fan out into per-article detail calls.
+                response = client.get(
+                    "https://api.freenewsapi.io/v1/news",
+                    headers={"x-api-key": key},
+                    params={
+                        "in_title": ALIASES.get(symbol, [symbol])[0],
+                        "language": "en",
+                        "order_by": "recent",
+                    },
+                )
+                response.raise_for_status()
+                rows = response.json().get("data", [])
+                raw = [
+                    {
+                        "title": row.get("title"),
+                        "source": row.get("publisher"),
+                        "publishedAt": row.get("published_at"),
+                    }
+                    for row in rows[:count]
+                ]
+            else:
+                response = client.get(
+                    "https://newsapi.org/v2/everything",
+                    headers={"X-Api-Key": key},
+                    params={
+                        "q": query,
+                        "sortBy": "publishedAt",
+                        "pageSize": min(count, 20),
+                        "language": "en",
+                    },
+                )
+                response.raise_for_status()
+                raw = response.json().get("articles", [])
+            articles = normalize_articles([raw], symbol, count)
     except Exception:
         raise RuntimeError("News provider unavailable") from None
     relevant = [a for a in articles if a["ticker_relevance"] == "matched_entity_alias"]
@@ -296,6 +320,7 @@ def aggregate(symbol, articles):
         "aggregation": "mean(P(positive)-P(negative)); label percentages among successfully scored stories only",
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
         "window": "latest available provider articles; no fixed historical archive",
+        "provider": "synthetic" if settings.demo else settings.news_provider,
         "reason": None
         if n
         else "No scored articles; check provider key, entity relevance, and locally installed FinBERT",
@@ -305,7 +330,7 @@ def aggregate(symbol, articles):
 def get_aggregate(symbol, count=10):
     symbol = canonical_symbol(symbol)
     with cache.lock:
-        key = f"{symbol}:{count}:{settings.demo}"
+        key = f"{symbol}:{count}:{settings.demo}:{settings.news_provider}"
         hit = cache.get(key)
         if hit is not None:
             return hit

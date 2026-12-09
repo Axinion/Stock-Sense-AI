@@ -13,6 +13,9 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "demo", True)
     monkeypatch.setattr(settings, "public", False)
     monkeypatch.setattr(settings, "training_enabled", False)
+    monkeypatch.setattr(settings, "news_provider", "newsapi")
+    for key in ("NEWS_API_KEY", "FREENEWSAPI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
     market.cache.clear()
     cache.clear()
 

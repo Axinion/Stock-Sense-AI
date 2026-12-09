@@ -52,7 +52,8 @@ function formatNyClock(date) {
 
 function aiTooltip({ activeService, model, loading }) {
   if (loading) return 'Checking AI services…'
-  if (activeService === 'groq') return 'Groq · Llama 3.1 8B'
+  if (activeService === 'demo') return 'Simulated AI demo'
+  if (activeService === 'groq') return `Groq configured · ${model || 'cloud model'}`
   if (activeService === 'ollama') return 'Ollama · Mistral 7B'
   if (model) return `AI offline (last: ${model})`
   return 'AI offline — set GROQ_API_KEY or start Ollama'

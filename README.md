@@ -105,3 +105,7 @@ FinBERT loads the pinned, already-cached revision on CPU; unavailable model/news
 [Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Data card](docs/data-card.md) · [Evaluation](docs/evaluation.md) · [API](docs/api.md) · [Runbook](docs/runbook.md) · [Security](SECURITY.md) · [Claims](docs/claim-evidence.md) · [Upgrade report](docs/flagship-upgrade-report.md).
 
 No code license has been granted by this change. MIT is proposed for owner review; upstream data/model terms remain separate. Do not redistribute vendor data or model weights based on this repository's documentation.
+
+### FreeNewsAPI.io
+
+Set `STOCKSENSE_NEWS_PROVIDER=freenewsapi` and `FREENEWSAPI_API_KEY` in the private backend `.env`, then restart the backend. `NEWS_API_KEY` remains reserved for NewsAPI.org. FreeNewsAPI uses title-only search and returns lightweight headlines/publisher/date metadata; original links and article bodies are not included by its list endpoint. StockSense makes one list request per uncached query and does not fetch full article details. Sentiment requires locally installed FinBERT. Groq chat requires demo mode off and **Groq Only** selected in Settings.

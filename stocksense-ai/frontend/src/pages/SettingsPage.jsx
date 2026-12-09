@@ -121,7 +121,8 @@ export default function SettingsPage() {
 
   const aiStatusLine = () => {
     if (ai.loading) return 'Checking AI services…'
-    if (ai.activeService === 'groq') return 'Groq ✅ Connected'
+    if (ai.activeService === 'demo') return 'Simulated AI demo'
+    if (ai.activeService === 'groq') return `Groq configured · ${ai.model || 'cloud model'}`
     if (ai.activeService === 'ollama') return 'Ollama ✅ Running'
     return '❌ Offline'
   }

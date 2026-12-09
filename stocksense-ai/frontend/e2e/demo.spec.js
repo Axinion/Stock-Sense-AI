@@ -40,6 +40,7 @@ test('watchlist persistence, journal FIFO, export and delete through UI', async 
   await page.reload()
   await expect(page.getByText('BRK-B',{ exact:true }).first()).toBeVisible()
   await page.goto('/journal')
+  await expect(page.getByText('No trades yet', { exact:true })).toBeVisible()
   await page.getByRole('button',{ name:/Log Trade/i }).first().click()
   const dialog=page.getByRole('dialog',{ name:'Log trade' })
   await dialog.getByRole('textbox',{ name:'Ticker', exact:true }).fill('AAPL')
@@ -109,4 +110,25 @@ test('demo switch persists, reloads mode and keeps market failures explicit', as
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByText(/SIMULATED DEMO/)).toBeVisible()
+})
+
+test('Groq selection shows configured model and survives reload without offline warning', async ({ page }) => {
+  // Exercise provider selection without credentials or external API requests.
+  await page.addInitScript(() => localStorage.setItem('stocksense-data-mode', 'market'))
+  await page.route('http://127.0.0.1:5173/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    const data = path === '/api/config' ? { demo:false, public:false, mode_switch_allowed:true }
+      : path === '/api/chat/status' ? { groq:true, ollama:false, active_service:'none', groq_model:'openai/gpt-oss-20b' }
+      : path === '/api/predict/models' ? [] : {}
+    return route.fulfill({ contentType:'application/json', body:JSON.stringify(data) })
+  })
+  await page.goto('/settings')
+  await page.getByText('Groq Only', { exact:true }).click()
+  await expect(page.getByRole('radio', { name:'Groq Only' })).toBeChecked()
+  await expect(page.getByText('Current status:', { exact:false })).toContainText('Groq configured · openai/gpt-oss-20b')
+  await expect(page.getByText(/No AI service detected/)).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('radio', { name:'Groq Only' })).toBeChecked()
+  await expect(page.getByText('Current status:', { exact:false })).toContainText('Groq configured · openai/gpt-oss-20b')
+  await expect(page.getByText(/No AI service detected/)).toHaveCount(0)
 })

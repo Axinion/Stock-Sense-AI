@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     environment: Literal["local", "production", "test"] = "local"
     allowed_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver", "backend"]
+    news_provider: Literal["newsapi", "freenewsapi"] = "newsapi"
     provider_timeout: float = Field(10, ge=1, le=60)
     cache_size: int = Field(128, ge=1, le=1024)
     cache_ttl: float = Field(60, ge=1, le=3600)
@@ -27,7 +28,7 @@ class Settings(BaseSettings):
     chat_timeout: float = Field(60, ge=1, le=120)
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "mistral:7b-instruct"
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "openai/gpt-oss-20b"
     finbert_revision: str = "4556d13015211d73dccd3fdd39d39232506f3e43"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     max_body_bytes: int = Field(65536, ge=1024, le=1048576)

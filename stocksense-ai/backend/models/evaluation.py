@@ -309,20 +309,9 @@ def evaluate(
         pd.DataFrame(prediction_rows).to_csv(
             output / f"{symbol}-predictions.csv", index=False
         )
-        svg = [
-            '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360"><rect width="100%" height="100%" fill="white"/><text x="20" y="25">Reliability: '
-            + symbol
-            + (" (synthetic)" if simulated else "")
-            + '</text><path d="M50 300 L550 50" stroke="gray"/>'
-        ]
-        for name, color in [("xgboost", "red"), ("xgboost_calibrated", "blue")]:
-            pts = " ".join(
-                f"{50 + b['confidence'] * 500},{300 - b['accuracy'] * 250}"
-                for b in scores[name]["reliability"]
-                if b["count"]
-            )
-            svg.append(
-                f'<polyline points="{pts}" fill="none" stroke="{color}"/><text x="60" y="{330 if color == "red" else 350}" fill="{color}">{name}</text>'
-            )
-        (output / f"{symbol}-reliability.svg").write_text("".join(svg) + "</svg>")
+        from models.plotting import reliability_plot
+
+        reliability_plot(
+            scores, symbol, simulated, output / f"{symbol}-reliability.svg"
+        )
     return report, model

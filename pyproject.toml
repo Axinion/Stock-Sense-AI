@@ -11,7 +11,7 @@ dependencies = [
 [project.optional-dependencies]
 sentiment = ["transformers==5.27.0", "torch==2.15.0"]
 [dependency-groups]
-dev = ["pytest==9.2.0", "pytest-cov==6.1.1", "ruff==0.11.8", "mypy==1.15.0", "pandas-stubs==2.2.3.250308", "pip-audit==2.9.0"]
+dev = ["matplotlib==3.11.2", "pytest==9.2.0", "pytest-cov==6.1.1", "ruff==0.11.8", "mypy==1.15.0", "pandas-stubs==2.2.3.250308", "pip-audit==2.9.0"]
 [tool.pytest.ini_options]
 pythonpath = ["stocksense-ai/backend"]
 testpaths = ["stocksense-ai/backend/tests"]

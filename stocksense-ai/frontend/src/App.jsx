@@ -1,4 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { ChatDrawer } from './components/layout/ChatDrawer'
@@ -134,9 +134,9 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <MotionConfig reducedMotion="user"><BrowserRouter>
       <AppRoutes />
       <ToastContainer />
-    </BrowserRouter>
+    </BrowserRouter></MotionConfig>
   )
 }

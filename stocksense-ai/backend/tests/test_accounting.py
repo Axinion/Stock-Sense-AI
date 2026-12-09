@@ -159,3 +159,51 @@ def test_portfolio_history_holiday_unknown(client):
     client.post("/api/journal/trades", json=trade(day="2026-07-04"))
     payload = client.get("/api/journal/portfolio/history").json()
     assert payload["history"][0]["value"] is None
+
+
+def test_backend_restart_preserves_journal_and_watchlist():
+    from fastapi.testclient import TestClient
+    from main import create_app
+
+    with TestClient(create_app()) as first:
+        assert (
+            first.post(
+                "/api/journal/trades", json=trade(notes="restart fixture")
+            ).status_code
+            == 200
+        )
+        assert first.post("/api/journal/watchlist/AAPL").status_code == 200
+    with TestClient(create_app()) as second:
+        assert (
+            second.get("/api/journal/trades").json()["trades"][0]["notes"]
+            == "restart fixture"
+        )
+        assert second.get("/api/journal/watchlist").json() == ["AAPL"]
+        assert second.get("/health/ready").status_code == 200
+
+
+def test_backup_restore_roundtrip(client, tmp_path, monkeypatch):
+    import sqlite3
+
+    from config import settings
+    from persistence.database import get_db
+
+    client.post("/api/journal/trades", json=trade(notes="backup fixture"))
+    client.post("/api/journal/watchlist/BRK-B")
+    restored = tmp_path / "restored"
+    restored.mkdir()
+    source = get_db()
+    target = sqlite3.connect(restored / "journal.db")
+    try:
+        source.backup(target)
+    finally:
+        source.close()
+        target.close()
+    monkeypatch.setattr(settings, "data_dir", restored)
+    init_db()
+    assert (
+        client.get("/api/journal/trades").json()["trades"][0]["notes"]
+        == "backup fixture"
+    )
+    assert client.get("/api/journal/watchlist").json() == ["BRK-B"]
+    assert client.get("/health/ready").status_code == 200

@@ -207,7 +207,7 @@ export default function TradesTable({ trades, onDelete, loading, onEmptyLogTrade
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono text-white">
                       {Number(row.quantity).toLocaleString('en-US', {
-                        maximumFractionDigits: 6,
+                        maximumFractionDigits: 8,
                       })}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono text-white">

@@ -177,8 +177,8 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--iterations", type=int, default=30)
+    p.add_argument("--iterations", type=int, default=20)
     a = p.parse_args()
-    if not 5 <= a.iterations <= 30:
-        p.error("Use 5–30 iterations within local rate budget")
+    if not 5 <= a.iterations <= 20:
+        p.error("Use 5–20 iterations within local rate budget")
     main(a)

@@ -7,6 +7,7 @@ import { PredictionBadge } from '../src/components/prediction/PredictionBadge'
 import { SentimentPanel } from '../src/components/sentiment/SentimentPanel'
 import { ArticleCard } from '../src/components/sentiment/ArticleCard'
 import { MessageBubble } from '../src/components/chat/MessageBubble'
+import TradeForm from '../src/components/journal/TradeForm'
 import ConfirmModal from '../src/components/ui/ConfirmModal'
 import axios from '../src/api/client'
 
@@ -99,4 +100,17 @@ it('confirmation modal traps focus and supports escape', async () => {
   expect(buttons[0]).toHaveFocus()
   fireEvent.keyDown(dialog,{ key:'Escape' })
   await waitFor(() => expect(cancel).toHaveBeenCalled())
+})
+
+
+it('editing a trade preserves fractional prices when only notes change', async () => {
+  const submit=vi.fn().mockResolvedValue(undefined)
+  vi.spyOn(axios,'get').mockResolvedValue({ data:{ symbol:'BRK-B',current_price:100 } })
+  render(<TradeForm isOpen initialTrade={{ ticker:'BRK-B',action:'BUY',date:'2026-01-02',quantity:'0.12345678',price_per_share:'1.12345678',fees:'0.01',notes:'original' }} onClose={() => {}} onSubmit={submit} />)
+  expect(screen.getByRole('spinbutton',{ name:'Price per share' })).toHaveValue(1.12345678)
+  fireEvent.change(screen.getByRole('textbox',{ name:'Notes' }),{ target:{ value:'edited note' } })
+  fireEvent.click(screen.getByRole('button',{ name:'Save changes' }))
+  await waitFor(() => expect(submit).toHaveBeenCalled())
+  expect(submit.mock.calls[0][0].price_per_share).toBe('1.12345678')
+  expect(submit.mock.calls[0][0].quantity).toBe('0.12345678')
 })

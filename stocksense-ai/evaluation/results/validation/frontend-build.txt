@@ -11,7 +11,7 @@ dist/index.html                     0.58 kB │ gzip:   0.39 kB
 dist/assets/index-CAKIlVSA.css     34.36 kB │ gzip:   7.51 kB
 dist/assets/index-D7iuOXon.js   1,119.36 kB │ gzip: 338.65 kB
 
-[plugin builtin:vite-reporter] 
+[plugin builtin:vite-reporter]
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting

@@ -44,5 +44,10 @@ def reliability_plot(metrics, symbol, simulated, destination):
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(destination, metadata={"Date": None})
+    if destination.suffix == ".svg":
+        destination.write_text(
+            "\n".join(line.rstrip() for line in destination.read_text().splitlines())
+            + "\n"
+        )
     fig.savefig(destination.with_suffix(".png"), dpi=150)
     plt.close(fig)

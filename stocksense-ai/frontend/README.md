@@ -1,16 +1,5 @@
-# React + Vite
+# StockSense frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React19/Vite/Tailwind/Zustand. Use the [root README](../../README.md) and pinned root `.nvmrc`. `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e`. The default dev server is loopback with `/api` proxy to the local FastAPI service; synthetic demo setup is `make demo` from the repository root.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Tests cover component/stream contracts and the offline browser workflows. The evidence and prediction UI labels unavailable, provisional, simulated and experimental states. No frontend secrets or raw HTML rendering are required.

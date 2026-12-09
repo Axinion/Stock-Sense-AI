@@ -1,0 +1,54 @@
+{
+  "kind": "fresh local clone, warmed offline caches; not a clean-machine/download benchmark",
+  "source_commit": "1624cccf7099f9e9e2e841e1cca39d9a77502143",
+  "python": "3.11.11",
+  "node": "22.23.5",
+  "keyless": true,
+  "network_for_dependency_install": "disabled; warmed caches",
+  "steps": [
+    {
+      "command": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "/Users/mihirpandya/Documents/ChatGPT/Projects/Stock-Sense-AI",
+        "/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-clean-checkout-pi90mg1v/repo"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13619733400992118,
+      "local_log": "/private/tmp/stocksense-clean-check-0.txt"
+    },
+    {
+      "command": [
+        "make",
+        "setup",
+        "UV_CACHE_DIR=/private/tmp/stocksense-uv-cache"
+      ],
+      "exit_code": 0,
+      "seconds": 2.4132917909882963,
+      "local_log": "/private/tmp/stocksense-clean-check-1.txt"
+    },
+    {
+      "command": [
+        "make",
+        "lint",
+        "test",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 33.875359124998795,
+      "local_log": "/private/tmp/stocksense-clean-check-2.txt"
+    },
+    {
+      "command": [
+        "make",
+        "e2e"
+      ],
+      "exit_code": 0,
+      "seconds": 14.18948879200616,
+      "local_log": "/private/tmp/stocksense-clean-check-3.txt"
+    }
+  ],
+  "total_seconds": 52.561886042007245,
+  "passed": true
+}

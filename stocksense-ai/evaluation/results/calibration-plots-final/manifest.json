@@ -1,0 +1,30 @@
+{
+  "AAPL": {
+    "source_json_sha256": "4d9594391d5dd7f7cf41ea422a21fafbb1edb1fcc05286fcd9afbbcf37488797",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/AAPL-evaluation.json"
+  },
+  "AMZN": {
+    "source_json_sha256": "4e12f90023eb12d0218785b2b6a6415294912c4e85be907e967eef68ca1aea48",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/AMZN-evaluation.json"
+  },
+  "GOOGL": {
+    "source_json_sha256": "b9ec38c871d82153436ecba9710bbf26b97dd4bf28c0b229d25fbc868bb3aacb",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/GOOGL-evaluation.json"
+  },
+  "MSFT": {
+    "source_json_sha256": "8380009a0f9f2fef80ff3fdc5dc9a0e959dc632a1023a49245acc08111ca23a5",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/MSFT-evaluation.json"
+  },
+  "NVDA": {
+    "source_json_sha256": "f6914516778b822ed9127e672a562bbc6256b422979d0ba232047b0d191a697b",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/NVDA-evaluation.json"
+  },
+  "SPY": {
+    "source_json_sha256": "89f345a14e6ef7d9f29aea4b8a42c59ed81f20c4fd001ead4f90b4b1754578db",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/SPY-evaluation.json"
+  },
+  "TSLA": {
+    "source_json_sha256": "246cdbca6fc42fdca5da4ca063193dacc6e9d61c89bf4193c7dca8a36529a99a",
+    "source_json": "stocksense-ai/evaluation/results/real-snapshot-replay-v2/TSLA-evaluation.json"
+  }
+}

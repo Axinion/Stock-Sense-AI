@@ -1,0 +1,123 @@
+{
+  "npm": {
+    "@babel/core": {
+      "severity": "low",
+      "range": "<=7.29.0",
+      "fix_available": true
+    },
+    "@humanfs/node": {
+      "severity": "moderate",
+      "range": "<0.16.8",
+      "fix_available": true
+    },
+    "axios": {
+      "severity": "high",
+      "range": "1.0.0 - 1.19.0",
+      "fix_available": true
+    },
+    "baseline-browser-mapping": {
+      "severity": "moderate",
+      "range": ">=2.0.0 <2.11.0",
+      "fix_available": true
+    },
+    "brace-expansion": {
+      "severity": "high",
+      "range": "<=1.1.20",
+      "fix_available": true
+    },
+    "browserslist": {
+      "severity": "high",
+      "range": "<=4.28.6",
+      "fix_available": true
+    },
+    "cross-spawn": {
+      "severity": "critical",
+      "range": "7.0.0 - 7.1.0",
+      "fix_available": true
+    },
+    "follow-redirects": {
+      "severity": "high",
+      "range": "1.16.0 - 1.16.1",
+      "fix_available": true
+    },
+    "form-data": {
+      "severity": "high",
+      "range": "4.0.0 - 4.0.5",
+      "fix_available": true
+    },
+    "js-yaml": {
+      "severity": "high",
+      "range": "4.0.0 - 4.3.1",
+      "fix_available": true
+    },
+    "nanoid": {
+      "severity": "high",
+      "range": "<=3.3.17",
+      "fix_available": true
+    },
+    "postcss": {
+      "severity": "high",
+      "range": "<=8.5.22",
+      "fix_available": true
+    },
+    "postcss-selector-parser": {
+      "severity": "moderate",
+      "range": "<=6.1.4",
+      "fix_available": true
+    },
+    "react-router": {
+      "severity": "high",
+      "range": "6.0.0 - 7.18.4",
+      "fix_available": true
+    },
+    "react-router-dom": {
+      "severity": "high",
+      "range": "7.0.0-pre.0 - 7.14.1",
+      "fix_available": true
+    },
+    "source-map-js": {
+      "severity": "high",
+      "range": "1.0.0 - 1.2.1",
+      "fix_available": true
+    },
+    "vite": {
+      "severity": "high",
+      "range": "8.0.0 - 8.1.5",
+      "fix_available": true
+    },
+    "zod": {
+      "severity": "high",
+      "range": "<4.6.6",
+      "fix_available": true
+    }
+  },
+  "python_initial": [
+    {
+      "name": "pytest",
+      "version": "8.3.5",
+      "advisory_ids": [
+        "PYSEC-2026-1845"
+      ]
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.1.0",
+      "advisory_ids": [
+        "PYSEC-2026-2270"
+      ]
+    },
+    {
+      "name": "starlette",
+      "version": "0.46.2",
+      "advisory_ids": [
+        "PYSEC-2026-161",
+        "PYSEC-2026-249",
+        "PYSEC-2026-248",
+        "PYSEC-2026-1942",
+        "PYSEC-2026-1941",
+        "PYSEC-2026-2281",
+        "PYSEC-2026-2280"
+      ]
+    }
+  ]
+}

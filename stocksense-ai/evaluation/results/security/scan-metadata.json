@@ -1,0 +1,18 @@
+{
+  "captured_at_utc": "2026-12-09T00:27:17.497977+00:00",
+  "pip_audit_includes_optional_finbert_and_plotting": true,
+  "python_known_advisories": 0,
+  "npm_known_advisories": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "limitations": [
+    "Advisory snapshots, not proof of absence",
+    "Heuristic secret scan only",
+    "Container/base OS scan unverified"
+  ]
+}

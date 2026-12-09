@@ -1,0 +1,118 @@
+{
+  "kind": "synthetic offline post-change measurements; no before/after improvement claim",
+  "hardware": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.11.11 (main, Apr 14 2025, 22:26:45) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "cpu": "arm",
+  "logical_cpus": 8,
+  "cold_app_lifespan_seconds": 0.015115791000425816,
+  "import_and_app_start_seconds": 1.7343767090060282,
+  "training_and_evaluation_seconds": 0.8183462909946684,
+  "peak_rss_native": 203718656,
+  "rss_unit": "bytes",
+  "results": {
+    "/api/stocks/quote/AAPL": {
+      "samples": 30,
+      "p50_ms": 3.664791496703401,
+      "p95_ms": 4.3713501625461495,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/stocks/history/AAPL": {
+      "samples": 30,
+      "p50_ms": 6.21020799735561,
+      "p95_ms": 7.128139263659248,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/stocks/indicators/AAPL": {
+      "samples": 30,
+      "p50_ms": 19.51904149609618,
+      "p95_ms": 22.09811264328891,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/sentiment/aggregate/AAPL": {
+      "samples": 30,
+      "p50_ms": 3.4644585102796555,
+      "p95_ms": 3.8912250020075585,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/predict/AAPL": {
+      "samples": 30,
+      "p50_ms": 3.5609169863164425,
+      "p95_ms": 3.865033453621436,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/journal/portfolio": {
+      "samples": 30,
+      "p50_ms": 4.821228998480365,
+      "p95_ms": 28.049681108677756,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "/api/journal/trades": {
+      "samples": 30,
+      "p50_ms": 3.215603996068239,
+      "p95_ms": 6.011976739682723,
+      "unexpected_errors": 0,
+      "concurrency": 4,
+      "warmup": 3
+    },
+    "journal_create_delete_transaction_pair": {
+      "samples": 10,
+      "p50_ms": 6.55218749307096,
+      "p95_ms": 7.7313688932918,
+      "concurrency": 1
+    },
+    "demo_prediction_uncached": {
+      "samples": 10,
+      "p50_ms": 11.000000013154931,
+      "p95_ms": 11.378873090143314,
+      "concurrency": 1
+    },
+    "artifact_cold_load": {
+      "samples": 10,
+      "p50_ms": 4.041000007418916,
+      "p95_ms": 4.144797557091806,
+      "concurrency": 1
+    },
+    "demo_chat_total": {
+      "samples": 5,
+      "p50_ms": 169.6959999972023,
+      "p95_ms": 172.84527500160038,
+      "concurrency": 1
+    },
+    "demo_provider_first_token": {
+      "samples": 5,
+      "p50_ms": 11.01520800148137,
+      "p95_ms": 11.241183191305026,
+      "note": "direct async generator; HTTP buffering excluded"
+    }
+  },
+  "telemetry": {
+    "requests": {
+      "status_2xx": 266,
+      "requests": 266
+    },
+    "market_cache": {
+      "hits": 154,
+      "misses": 3
+    },
+    "training_active": 0,
+    "telemetry": "local aggregate only; no prompts or financial records"
+  },
+  "limitations": [
+    "Not an SLA",
+    "TestClient in-process; excludes real socket/proxy latency",
+    "Synthetic sentiment/chat; real FinBERT benchmark separate",
+    "Reference fresh-install time not measured"
+  ]
+}

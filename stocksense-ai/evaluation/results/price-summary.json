@@ -1,0 +1,920 @@
+{
+  "kind": "actual historical snapshot evaluation, fixed selected-survivor universe; experimental",
+  "tickers": [
+    {
+      "symbol": "AAPL",
+      "samples": 590,
+      "selected_on_development": "class_prior",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.36271186440677966,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17744610281923714,
+          "log_loss": 22.970192668318727,
+          "brier_multiclass_sum": 1.2745762711864406,
+          "accuracy_block_bootstrap_95": [
+            0.32707627118644067,
+            0.395
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.36271186440677966,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17744610281923714,
+          "log_loss": 1.0979757679359123,
+          "brier_multiclass_sum": 0.6662208401069589,
+          "accuracy_block_bootstrap_95": [
+            0.32707627118644067,
+            0.395
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.35423728813559324,
+          "balanced_accuracy": 0.35272418755229396,
+          "macro_f1": 0.35272418755229396,
+          "log_loss": 23.275647358057004,
+          "brier_multiclass_sum": 1.2915254237288136,
+          "accuracy_block_bootstrap_95": [
+            0.3101271186440678,
+            0.39834745762711865
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.3576271186440678,
+          "balanced_accuracy": 0.3402364930613266,
+          "macro_f1": 0.3114762422497423,
+          "log_loss": 1.1082996071936395,
+          "brier_multiclass_sum": 0.6723957828103817,
+          "accuracy_block_bootstrap_95": [
+            0.32533898305084746,
+            0.3983050847457627
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.3711864406779661,
+          "balanced_accuracy": 0.3590136699467152,
+          "macro_f1": 0.345951463653728,
+          "log_loss": 1.1081377462054753,
+          "brier_multiclass_sum": 0.6723293370939537,
+          "accuracy_block_bootstrap_95": [
+            0.3338559322033898,
+            0.40508474576271186
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.3711864406779661,
+          "balanced_accuracy": 0.3590136699467152,
+          "macro_f1": 0.345951463653728,
+          "log_loss": 1.0952323330743063,
+          "brier_multiclass_sum": 0.6644426961502758,
+          "accuracy_block_bootstrap_95": [
+            0.3338559322033898,
+            0.40508474576271186
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.3644067796610169,
+          "balanced_accuracy": 0.3501220962194919,
+          "macro_f1": 0.33470764534871544,
+          "log_loss": 1.1144380323629435,
+          "brier_multiclass_sum": 0.6748566615137395,
+          "accuracy_block_bootstrap_95": [
+            0.3236864406779661,
+            0.40343220338983055
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.3305084745762712,
+          "balanced_accuracy": 0.3221649740820765,
+          "macro_f1": 0.3182572539257335,
+          "log_loss": 1.1090112814821897,
+          "brier_multiclass_sum": 0.672996251509624,
+          "accuracy_block_bootstrap_95": [
+            0.3016949152542373,
+            0.3644067796610169
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.36610169491525424,
+          "balanced_accuracy": 0.35099111730470645,
+          "macro_f1": 0.32687115823767093,
+          "log_loss": 1.1092802490097289,
+          "brier_multiclass_sum": 0.6721332008984461,
+          "accuracy_block_bootstrap_95": [
+            0.3271186440677966,
+            0.38648305084745765
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "samples": 590,
+      "selected_on_development": "class_prior",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.423728813559322,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1984126984126984,
+          "log_loss": 20.770918902203103,
+          "brier_multiclass_sum": 1.152542372881356,
+          "accuracy_block_bootstrap_95": [
+            0.39826271186440676,
+            0.4559745762711864
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.423728813559322,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1984126984126984,
+          "log_loss": 1.0093440816499777,
+          "brier_multiclass_sum": 0.6146744466148588,
+          "accuracy_block_bootstrap_95": [
+            0.39826271186440676,
+            0.4559745762711864
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.3949152542372881,
+          "balanced_accuracy": 0.3415110402700295,
+          "macro_f1": 0.34150159485158477,
+          "log_loss": 21.80946484731326,
+          "brier_multiclass_sum": 1.2101694915254237,
+          "accuracy_block_bootstrap_95": [
+            0.3559322033898305,
+            0.43398305084745764
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.43050847457627117,
+          "balanced_accuracy": 0.3345992217898832,
+          "macro_f1": 0.3076413437381889,
+          "log_loss": 1.0166904352612252,
+          "brier_multiclass_sum": 0.6196040287124168,
+          "accuracy_block_bootstrap_95": [
+            0.3914830508474576,
+            0.459364406779661
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.43389830508474575,
+          "balanced_accuracy": 0.337011673151751,
+          "macro_f1": 0.3116986400826562,
+          "log_loss": 1.0168935039330609,
+          "brier_multiclass_sum": 0.6212605608194123,
+          "accuracy_block_bootstrap_95": [
+            0.3864406779661017,
+            0.48144067796610174
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.43389830508474575,
+          "balanced_accuracy": 0.337011673151751,
+          "macro_f1": 0.3116986400826562,
+          "log_loss": 1.0185170626000786,
+          "brier_multiclass_sum": 0.6212769081603084,
+          "accuracy_block_bootstrap_95": [
+            0.3864406779661017,
+            0.48144067796610174
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.44745762711864406,
+          "balanced_accuracy": 0.34800518806744485,
+          "macro_f1": 0.31892184349023656,
+          "log_loss": 1.0136208342158024,
+          "brier_multiclass_sum": 0.6188743360924504,
+          "accuracy_block_bootstrap_95": [
+            0.4067796610169492,
+            0.48317796610169494
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.43050847457627117,
+          "balanced_accuracy": 0.33445395590142674,
+          "macro_f1": 0.30870404292966436,
+          "log_loss": 1.0207711576586802,
+          "brier_multiclass_sum": 0.623783707685752,
+          "accuracy_block_bootstrap_95": [
+            0.39152542372881355,
+            0.46961864406779663
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.4491525423728814,
+          "balanced_accuracy": 0.3512632944228275,
+          "macro_f1": 0.2933924284395199,
+          "log_loss": 1.0116236158242013,
+          "brier_multiclass_sum": 0.614878979240733,
+          "accuracy_block_bootstrap_95": [
+            0.4152542372881356,
+            0.4932627118644068
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "samples": 590,
+      "selected_on_development": "class_prior",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.4406779661016949,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.203921568627451,
+          "log_loss": 20.160009522726547,
+          "brier_multiclass_sum": 1.11864406779661,
+          "accuracy_block_bootstrap_95": [
+            0.4118220338983051,
+            0.46779661016949153
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.4406779661016949,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.203921568627451,
+          "log_loss": 1.0239625842641844,
+          "brier_multiclass_sum": 0.6223750903665753,
+          "accuracy_block_bootstrap_95": [
+            0.4118220338983051,
+            0.46779661016949153
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.37457627118644066,
+          "balanced_accuracy": 0.3298103507263262,
+          "macro_f1": 0.32982755180898016,
+          "log_loss": 22.542556102685133,
+          "brier_multiclass_sum": 1.2508474576271187,
+          "accuracy_block_bootstrap_95": [
+            0.3338983050847458,
+            0.4085169491525424
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.44745762711864406,
+          "balanced_accuracy": 0.34281163601394393,
+          "macro_f1": 0.24856870647420645,
+          "log_loss": 1.0135771200894792,
+          "brier_multiclass_sum": 0.6189961621388432,
+          "accuracy_block_bootstrap_95": [
+            0.42033898305084744,
+            0.47627118644067795
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.4406779661016949,
+          "balanced_accuracy": 0.34055174900829427,
+          "macro_f1": 0.27921038090270467,
+          "log_loss": 1.020665027683021,
+          "brier_multiclass_sum": 0.6229116714325339,
+          "accuracy_block_bootstrap_95": [
+            0.41351694915254233,
+            0.4694915254237288
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.4406779661016949,
+          "balanced_accuracy": 0.34055174900829427,
+          "macro_f1": 0.27921038090270467,
+          "log_loss": 1.0205332693712574,
+          "brier_multiclass_sum": 0.6231874230324321,
+          "accuracy_block_bootstrap_95": [
+            0.41351694915254233,
+            0.4694915254237288
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.45254237288135596,
+          "balanced_accuracy": 0.3508298889474512,
+          "macro_f1": 0.2972673545026545,
+          "log_loss": 1.020385799204825,
+          "brier_multiclass_sum": 0.6223454106240717,
+          "accuracy_block_bootstrap_95": [
+            0.41351694915254233,
+            0.4899576271186441
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.45084745762711864,
+          "balanced_accuracy": 0.34793568013907,
+          "macro_f1": 0.2940661220472948,
+          "log_loss": 1.024250884961065,
+          "brier_multiclass_sum": 0.6240083111586755,
+          "accuracy_block_bootstrap_95": [
+            0.4152542372881356,
+            0.48135593220338985
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.4610169491525424,
+          "balanced_accuracy": 0.3531508039982616,
+          "macro_f1": 0.27742768267135026,
+          "log_loss": 1.0221072650493064,
+          "brier_multiclass_sum": 0.6222197793906409,
+          "accuracy_block_bootstrap_95": [
+            0.4219915254237288,
+            0.48478813559322037
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "samples": 590,
+      "selected_on_development": "xgboost_calibrated",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.3559322033898305,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17500000000000002,
+          "log_loss": 23.21455642010935,
+          "brier_multiclass_sum": 1.2881355932203389,
+          "accuracy_block_bootstrap_95": [
+            0.3236864406779661,
+            0.39152542372881355
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.3559322033898305,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17500000000000002,
+          "log_loss": 1.101196074486557,
+          "brier_multiclass_sum": 0.668248580788785,
+          "accuracy_block_bootstrap_95": [
+            0.3236864406779661,
+            0.39152542372881355
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.32372881355932204,
+          "balanced_accuracy": 0.3227550227550227,
+          "macro_f1": 0.3227238175658007,
+          "log_loss": 24.375284241114816,
+          "brier_multiclass_sum": 1.352542372881356,
+          "accuracy_block_bootstrap_95": [
+            0.28300847457627115,
+            0.3593220338983051
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.37966101694915255,
+          "balanced_accuracy": 0.3785695785695786,
+          "macro_f1": 0.3539774056687346,
+          "log_loss": 1.104409407652763,
+          "brier_multiclass_sum": 0.670955988422989,
+          "accuracy_block_bootstrap_95": [
+            0.34402542372881356,
+            0.42211864406779664
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.3576271186440678,
+          "balanced_accuracy": 0.3513412513412513,
+          "macro_f1": 0.32748511942620606,
+          "log_loss": 1.1090766799902074,
+          "brier_multiclass_sum": 0.6754275482360405,
+          "accuracy_block_bootstrap_95": [
+            0.31690677966101694,
+            0.40343220338983055
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.3576271186440678,
+          "balanced_accuracy": 0.3513412513412513,
+          "macro_f1": 0.32748511942620606,
+          "log_loss": 1.0915602938464455,
+          "brier_multiclass_sum": 0.6621193751684896,
+          "accuracy_block_bootstrap_95": [
+            0.31690677966101694,
+            0.40343220338983055
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.376271186440678,
+          "balanced_accuracy": 0.36987456987456985,
+          "macro_f1": 0.34444661030026885,
+          "log_loss": 1.0992022126760412,
+          "brier_multiclass_sum": 0.6692470165085368,
+          "accuracy_block_bootstrap_95": [
+            0.34067796610169493,
+            0.4170762711864407
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.3610169491525424,
+          "balanced_accuracy": 0.35393125393125385,
+          "macro_f1": 0.3261904761904762,
+          "log_loss": 1.1230672032859683,
+          "brier_multiclass_sum": 0.68415290866947,
+          "accuracy_block_bootstrap_95": [
+            0.3271186440677966,
+            0.39661016949152544
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.38305084745762713,
+          "balanced_accuracy": 0.37946497946497953,
+          "macro_f1": 0.34158135329598927,
+          "log_loss": 1.0931774768380245,
+          "brier_multiclass_sum": 0.6631601655080663,
+          "accuracy_block_bootstrap_95": [
+            0.33728813559322035,
+            0.4254661016949153
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "GOOGL",
+      "samples": 590,
+      "selected_on_development": "xgboost_calibrated",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.4067796610169492,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.19277108433734938,
+          "log_loss": 21.381828281679667,
+          "brier_multiclass_sum": 1.1864406779661016,
+          "accuracy_block_bootstrap_95": [
+            0.37966101694915255,
+            0.4441525423728814
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.4067796610169492,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.19277108433734938,
+          "log_loss": 1.0940013774633075,
+          "brier_multiclass_sum": 0.6632066614097485,
+          "accuracy_block_bootstrap_95": [
+            0.37966101694915255,
+            0.4441525423728814
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.3440677966101695,
+          "balanced_accuracy": 0.3221649563252092,
+          "macro_f1": 0.3221649563252092,
+          "log_loss": 23.642192985742945,
+          "brier_multiclass_sum": 1.311864406779661,
+          "accuracy_block_bootstrap_95": [
+            0.3101271186440678,
+            0.3813559322033898
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.3813559322033898,
+          "balanced_accuracy": 0.3366303219106957,
+          "macro_f1": 0.305344620370341,
+          "log_loss": 1.0839138863344742,
+          "brier_multiclass_sum": 0.6558119139917677,
+          "accuracy_block_bootstrap_95": [
+            0.34576271186440677,
+            0.4204237288135593
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.37966101694915255,
+          "balanced_accuracy": 0.3599375419949911,
+          "macro_f1": 0.32770860311832406,
+          "log_loss": 1.0924789395462775,
+          "brier_multiclass_sum": 0.6641130498713266,
+          "accuracy_block_bootstrap_95": [
+            0.34741525423728814,
+            0.4220762711864407
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.37966101694915255,
+          "balanced_accuracy": 0.3599375419949911,
+          "macro_f1": 0.32770860311832406,
+          "log_loss": 1.083655058141271,
+          "brier_multiclass_sum": 0.6574823002475894,
+          "accuracy_block_bootstrap_95": [
+            0.34741525423728814,
+            0.4220762711864407
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.3271186440677966,
+          "balanced_accuracy": 0.3363371205179891,
+          "macro_f1": 0.30604764767317594,
+          "log_loss": 1.0989044742035583,
+          "brier_multiclass_sum": 0.667913525852634,
+          "accuracy_block_bootstrap_95": [
+            0.2931779661016949,
+            0.3577118644067797
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.3593220338983051,
+          "balanced_accuracy": 0.35903350436747905,
+          "macro_f1": 0.323990101947031,
+          "log_loss": 1.0979231930144098,
+          "brier_multiclass_sum": 0.6681376360744483,
+          "accuracy_block_bootstrap_95": [
+            0.3202966101694915,
+            0.3983050847457627
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.4,
+          "balanced_accuracy": 0.33853765805387576,
+          "macro_f1": 0.2704420018563234,
+          "log_loss": 1.0775722138708732,
+          "brier_multiclass_sum": 0.6535370827710454,
+          "accuracy_block_bootstrap_95": [
+            0.36597457627118646,
+            0.4390254237288136
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "AMZN",
+      "samples": 590,
+      "selected_on_development": "xgboost_calibrated",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.38813559322033897,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.18640618640618642,
+          "log_loss": 22.053828599103884,
+          "brier_multiclass_sum": 1.223728813559322,
+          "accuracy_block_bootstrap_95": [
+            0.35423728813559324,
+            0.42885593220338986
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.38813559322033897,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.18640618640618642,
+          "log_loss": 1.0813592342175409,
+          "brier_multiclass_sum": 0.6556948398235657,
+          "accuracy_block_bootstrap_95": [
+            0.35423728813559324,
+            0.42885593220338986
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.3610169491525424,
+          "balanced_accuracy": 0.34322706724921453,
+          "macro_f1": 0.3432336440179384,
+          "log_loss": 23.03128360626638,
+          "brier_multiclass_sum": 1.2779661016949153,
+          "accuracy_block_bootstrap_95": [
+            0.32538135593220335,
+            0.4016949152542373
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.39322033898305087,
+          "balanced_accuracy": 0.35352578430970016,
+          "macro_f1": 0.29576845303548355,
+          "log_loss": 1.070453131065559,
+          "brier_multiclass_sum": 0.6502664099339914,
+          "accuracy_block_bootstrap_95": [
+            0.3593220338983051,
+            0.4339406779661017
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.39322033898305087,
+          "balanced_accuracy": 0.34334727493670675,
+          "macro_f1": 0.27975089256734825,
+          "log_loss": 1.0782969503046098,
+          "brier_multiclass_sum": 0.6548115405383459,
+          "accuracy_block_bootstrap_95": [
+            0.35423728813559324,
+            0.43389830508474575
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.39322033898305087,
+          "balanced_accuracy": 0.34334727493670675,
+          "macro_f1": 0.27975089256734825,
+          "log_loss": 1.0767678004917525,
+          "brier_multiclass_sum": 0.653497098084773,
+          "accuracy_block_bootstrap_95": [
+            0.35423728813559324,
+            0.43389830508474575
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.3711864406779661,
+          "balanced_accuracy": 0.32959703722504763,
+          "macro_f1": 0.28524020151500107,
+          "log_loss": 1.0836933981720989,
+          "brier_multiclass_sum": 0.6584390682087821,
+          "accuracy_block_bootstrap_95": [
+            0.3338983050847458,
+            0.4067796610169492
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.37457627118644066,
+          "balanced_accuracy": 0.34169327075259864,
+          "macro_f1": 0.3005080237223094,
+          "log_loss": 1.0758153732487172,
+          "brier_multiclass_sum": 0.6532505391108577,
+          "accuracy_block_bootstrap_95": [
+            0.340635593220339,
+            0.41529661016949154
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.3949152542372881,
+          "balanced_accuracy": 0.35095615357603993,
+          "macro_f1": 0.2966082511376859,
+          "log_loss": 1.0817232924987343,
+          "brier_multiclass_sum": 0.6565091726589637,
+          "accuracy_block_bootstrap_95": [
+            0.35588983050847456,
+            0.44411016949152543
+          ]
+        }
+      }
+    },
+    {
+      "symbol": "SPY",
+      "samples": 590,
+      "selected_on_development": "xgboost_calibrated",
+      "start": "2024-07-31 00:00:00",
+      "end": "2026-12-04 00:00:00",
+      "metrics": {
+        "majority": {
+          "accuracy": 0.5033898305084745,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.22322435174746336,
+          "log_loss": 17.899644818663262,
+          "brier_multiclass_sum": 0.9932203389830508,
+          "accuracy_block_bootstrap_95": [
+            0.46097457627118643,
+            0.5542796610169491
+          ]
+        },
+        "class_prior": {
+          "accuracy": 0.5033898305084745,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.22322435174746336,
+          "log_loss": 1.02934717601142,
+          "brier_multiclass_sum": 0.6193482864888588,
+          "accuracy_block_bootstrap_95": [
+            0.46097457627118643,
+            0.5542796610169491
+          ]
+        },
+        "persistence": {
+          "accuracy": 0.3711864406779661,
+          "balanced_accuracy": 0.3198290578277056,
+          "macro_f1": 0.3197854933132338,
+          "log_loss": 22.664737978580444,
+          "brier_multiclass_sum": 1.2576271186440677,
+          "accuracy_block_bootstrap_95": [
+            0.33033898305084747,
+            0.4152542372881356
+          ]
+        },
+        "logistic": {
+          "accuracy": 0.5322033898305085,
+          "balanced_accuracy": 0.40090089211116925,
+          "macro_f1": 0.36056969708014047,
+          "log_loss": 0.9995724565838999,
+          "brier_multiclass_sum": 0.5947185769772526,
+          "accuracy_block_bootstrap_95": [
+            0.48639830508474574,
+            0.5813983050847458
+          ]
+        },
+        "xgboost": {
+          "accuracy": 0.5152542372881356,
+          "balanced_accuracy": 0.39224174518292165,
+          "macro_f1": 0.3619725621060437,
+          "log_loss": 1.0037531642485809,
+          "brier_multiclass_sum": 0.5968581007843525,
+          "accuracy_block_bootstrap_95": [
+            0.47627118644067795,
+            0.5729237288135592
+          ]
+        },
+        "xgboost_calibrated": {
+          "accuracy": 0.5152542372881356,
+          "balanced_accuracy": 0.39224174518292165,
+          "macro_f1": 0.3619725621060437,
+          "log_loss": 1.0030874598606876,
+          "brier_multiclass_sum": 0.597595483992893,
+          "accuracy_block_bootstrap_95": [
+            0.47627118644067795,
+            0.5729237288135592
+          ]
+        },
+        "ablation_returns": {
+          "accuracy": 0.5220338983050847,
+          "balanced_accuracy": 0.39850190627743026,
+          "macro_f1": 0.3700640398539799,
+          "log_loss": 1.0078907128208936,
+          "brier_multiclass_sum": 0.6008771953149413,
+          "accuracy_block_bootstrap_95": [
+            0.4847033898305085,
+            0.5694915254237288
+          ]
+        },
+        "ablation_technical": {
+          "accuracy": 0.5084745762711864,
+          "balanced_accuracy": 0.40002117182644564,
+          "macro_f1": 0.37892665919117036,
+          "log_loss": 1.0066788631499715,
+          "brier_multiclass_sum": 0.5995260206031267,
+          "accuracy_block_bootstrap_95": [
+            0.4608898305084746,
+            0.5629237288135593
+          ]
+        },
+        "ablation_volume_volatility": {
+          "accuracy": 0.511864406779661,
+          "balanced_accuracy": 0.384110267815474,
+          "macro_f1": 0.35725126800177515,
+          "log_loss": 1.022689393661381,
+          "brier_multiclass_sum": 0.6104454460548797,
+          "accuracy_block_bootstrap_95": [
+            0.4661016949152542,
+            0.5611016949152543
+          ]
+        }
+      }
+    }
+  ],
+  "macro_average_across_tickers": {
+    "majority": {
+      "accuracy": 0.4116222760290557,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_f1": 0.1938831417643408,
+      "log_loss": 21.207282744686363,
+      "brier_multiclass_sum": 1.1767554479418885
+    },
+    "class_prior": {
+      "accuracy": 0.4116222760290557,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_f1": 0.1938831417643408,
+      "log_loss": 1.0624551851469857,
+      "brier_multiclass_sum": 0.6442526779427643
+    },
+    "persistence": {
+      "accuracy": 0.3605326876513317,
+      "balanced_accuracy": 0.3331459546722573,
+      "macro_f1": 0.33313732077643443,
+      "log_loss": 23.048738159965712,
+      "brier_multiclass_sum": 1.2789346246973365
+    },
+    "logistic": {
+      "accuracy": 0.4174334140435835,
+      "balanced_accuracy": 0.3553248468237568,
+      "macro_f1": 0.31190663837383387,
+      "log_loss": 1.056702292025863,
+      "brier_multiclass_sum": 0.6403926947125204
+    },
+    "xgboost": {
+      "accuracy": 0.41307506053268767,
+      "balanced_accuracy": 0.3547778436518045,
+      "macro_f1": 0.31911109455100156,
+      "log_loss": 1.0613288588444618,
+      "brier_multiclass_sum": 0.643958829825138
+    },
+    "xgboost_calibrated": {
+      "accuracy": 0.41307506053268767,
+      "balanced_accuracy": 0.3547778436518045,
+      "macro_f1": 0.31911109455100156,
+      "log_loss": 1.0556218967693998,
+      "brier_multiclass_sum": 0.6399430406909659
+    },
+    "ablation_returns": {
+      "accuracy": 0.4087167070217918,
+      "balanced_accuracy": 0.35475254387563215,
+      "macro_f1": 0.32238504895486175,
+      "log_loss": 1.062590780522309,
+      "brier_multiclass_sum": 0.644650459159308
+    },
+    "ablation_technical": {
+      "accuracy": 0.4021791767554479,
+      "balanced_accuracy": 0.35131911585719294,
+      "macro_f1": 0.32152038285052564,
+      "log_loss": 1.0653597081144288,
+      "brier_multiclass_sum": 0.6465507678302791
+    },
+    "ablation_volume_volatility": {
+      "accuracy": 0.42372881355932207,
+      "balanced_accuracy": 0.35835346780516636,
+      "macro_f1": 0.30908202052004496,
+      "log_loss": 1.0597390723931783,
+      "brier_multiclass_sum": 0.6418405466461108
+    }
+  },
+  "paired_accuracy_difference_intervals": [
+    {
+      "symbol": "AAPL",
+      "accuracy_difference_vs_majority": 0.00847457627118644,
+      "moving_block_95": [
+        -0.030508474576271188,
+        0.04745762711864407
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "TSLA",
+      "accuracy_difference_vs_majority": 0.010169491525423728,
+      "moving_block_95": [
+        -0.03898305084745763,
+        0.05593220338983051
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "NVDA",
+      "accuracy_difference_vs_majority": 0.0,
+      "moving_block_95": [
+        -0.023728813559322035,
+        0.01864406779661017
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "MSFT",
+      "accuracy_difference_vs_majority": 0.001694915254237288,
+      "moving_block_95": [
+        -0.04915254237288136,
+        0.047499999999999966
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "GOOGL",
+      "accuracy_difference_vs_majority": -0.02711864406779661,
+      "moving_block_95": [
+        -0.05936440677966102,
+        0.005084745762711864
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "AMZN",
+      "accuracy_difference_vs_majority": 0.005084745762711864,
+      "moving_block_95": [
+        -0.03220338983050847,
+        0.03563559322033895
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    },
+    {
+      "symbol": "SPY",
+      "accuracy_difference_vs_majority": 0.011864406779661017,
+      "moving_block_95": [
+        -0.010169491525423728,
+        0.0423728813559322
+      ],
+      "block_sessions": 20,
+      "replicates": 1000,
+      "seed": 42,
+      "interpretation": "descriptive paired interval; no cross-ticker independence or predictive-edge claim"
+    }
+  ],
+  "replay_equals_original_holdout_metrics": true,
+  "limitations": [
+    "Retrospective adjusted snapshots, not point-in-time vintages",
+    "Seven surviving large liquid symbols selected in advance; survivorship/selection bias",
+    "Correlated ticker observations; no IID cross-ticker significance",
+    "No transaction costs, execution, returns, profitability or trading edge evaluated",
+    "Replayed identical holdout for code provenance; no holdout-based tuning or selection change"
+  ]
+}

@@ -4,7 +4,7 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from config import settings
+from runtime import settings
 from services.cache import TTLCache
 from services.market import market, next_session
 from services.symbols import canonical_symbol

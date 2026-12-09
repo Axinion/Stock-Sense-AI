@@ -7,7 +7,6 @@ from collections import Counter
 from contextlib import asynccontextmanager
 
 import bootstrap  # noqa: F401
-from config import settings
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +14,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from persistence.database import init_db
 from routes import ai_chat, health, journal, prediction, sentiment, stocks
+from runtime import mode_settings, operator_settings, request_settings, settings
 from services.jobs import TrainingJobs
 from services.market import MarketUnavailable, market
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -46,6 +46,8 @@ def create_app():
         app.state.chat_slots = asyncio.Semaphore(settings.chat_concurrency)
         app.state.metrics = Counter()
         app.state.rate = {}
+        app.state.mode_directories = {settings.data_dir}
+        app.state.mode_lock = asyncio.Lock()
         yield
         await asyncio.to_thread(app.state.jobs.close)
         market.close()
@@ -56,7 +58,7 @@ def create_app():
         allow_origins=settings.allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "DELETE"],
-        allow_headers=["Content-Type", "X-Confirm-Delete"],
+        allow_headers=["Content-Type", "X-Confirm-Delete", "X-StockSense-Mode"],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
 
@@ -143,6 +145,36 @@ def create_app():
         )
         return response
 
+    @app.middleware("http")
+    async def runtime_mode(request: Request, call_next):
+        mode = request.headers.get("x-stocksense-mode")
+        if mode is not None and mode not in {"demo", "market"}:
+            return error(request, 400, "INVALID_MODE", "Use demo or market mode")
+        if (
+            operator_settings.public
+            and mode == "market"
+            and request.url.path != "/api/config"
+        ):
+            return error(request, 403, "FORBIDDEN", "Public demo mode is locked")
+        snapshot = mode_settings(
+            operator_settings.demo
+            if mode is None or operator_settings.public
+            else mode == "demo"
+        )
+        token = request_settings.set(snapshot)
+        try:
+            async with app.state.mode_lock:
+                if snapshot.data_dir not in app.state.mode_directories:
+                    await asyncio.to_thread(init_db)
+                    app.state.mode_directories.add(snapshot.data_dir)
+            response = await call_next(request)
+            response.headers["X-StockSense-Mode"] = (
+                "demo" if snapshot.demo else "market"
+            )
+            return response
+        finally:
+            request_settings.reset(token)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request, exc):
         return error(request, exc.status_code, "REQUEST_FAILED", str(exc.detail))
@@ -175,6 +207,7 @@ def create_app():
         return {
             "demo": settings.demo,
             "public": settings.public,
+            "mode_switch_allowed": not settings.public,
             "training_enabled": settings.training_enabled and not settings.public,
             "source": "synthetic-v1" if settings.demo else "delayed vendor snapshots",
             "calendar": "XNYS",
@@ -225,7 +258,7 @@ def create_app():
                 "hits": _prediction_cache.hits,
                 "misses": _prediction_cache.misses,
             },
-            "provider_status_cached": status_cache.get("status"),
+            "provider_status_cached": status_cache.get(f"status:{settings.demo}"),
             "active_model_count": len(ages),
             "oldest_active_model_age_seconds": max(ages) if ages else None,
             "telemetry": "local aggregate only; no prompts or financial records",

@@ -8,7 +8,7 @@ import threading
 import uuid
 from datetime import datetime, timezone
 
-from config import settings
+from runtime import settings
 from services.cache import TTLCache
 from services.symbols import canonical_symbol
 from xgboost import XGBClassifier
@@ -63,12 +63,12 @@ def load(symbol, version=None):
             or metadata["version"] != version
         ):
             raise ValueError("Artifact identity mismatch")
-        cached = _LOADED.get(f"{symbol}:{version}")
+        cached = _LOADED.get(f"{settings.data_dir}:{symbol}:{version}")
         if cached is not None:
             return cached, metadata
         model = XGBClassifier(n_jobs=1)
         model.load_model(directory / "model.json")
-        _LOADED.set(f"{symbol}:{version}", model)
+        _LOADED.set(f"{settings.data_dir}:{symbol}:{version}", model)
         return model, metadata
 
 

@@ -6,9 +6,9 @@ import os
 from typing import AsyncIterator
 
 import httpx
-from config import settings
 from models.price_predictor import predict
 from routes.stocks import get_indicators
+from runtime import settings
 
 from services.cache import TTLCache
 from services.evidence import Evidence, system_prompt, verify
@@ -138,7 +138,7 @@ def choose_provider(requested):
 
 
 async def status():
-    hit = status_cache.get("status")
+    hit = status_cache.get(f"status:{settings.demo}")
     if hit is not None:
         return hit
     ollama = False
@@ -166,7 +166,7 @@ async def status():
         "simulated": settings.demo,
         "cloud_fallback": False,
     }
-    status_cache.set("status", result)
+    status_cache.set(f"status:{settings.demo}", result)
     return result
 
 

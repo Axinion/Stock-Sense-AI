@@ -4,7 +4,7 @@ import json
 import sqlite3
 from contextlib import contextmanager
 
-from config import settings
+from runtime import settings
 from services.symbols import canonical_symbol
 
 from persistence.ledger import calculate_pnl

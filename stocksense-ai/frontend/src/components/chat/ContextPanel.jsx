@@ -1,3 +1,4 @@
+import { modeHeaders } from '../../api/mode'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import { useEffect, useState } from 'react'
 import SkeletonCard from '../ui/SkeletonCard'
@@ -38,7 +39,7 @@ export function ContextPanel({ ticker, modelLabel, defaultCollapsed = false }) {
     let cancelled = false
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync loading before fetch
     setLoading(true)
-    fetch(`/api/chat/context/${encodeURIComponent(sym)}`)
+    fetch(`/api/chat/context/${encodeURIComponent(sym)}`, { headers: modeHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (!cancelled) setData(j)

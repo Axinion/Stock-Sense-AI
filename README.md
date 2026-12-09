@@ -62,6 +62,12 @@ make security             # advisory queries need network; scan results are time
 
 Core code coverage has an 80% per-module gate; tests and command wrappers do not count toward it. `make test` also reports whole-backend coverage, including the training CLI. [CI](.github/workflows/ci.yml) has lint, types, tests, browser, dependency/secret scans and container smoke jobs. Hosted execution and container smoke are still unverified locally because no Docker engine is installed and no branch was pushed.
 
+## Switch demo mode on or off
+
+Open **Settings → Market Data → Demo mode**. On uses synthetic fixtures; off uses external market providers with delayed completed daily closes (not real-time quotes). The selection is saved in this browser and switching reloads the app to discard old charts/chat. Missing live data is never replaced with synthetic data. Public instances lock demo mode on.
+
+Each request carries its selected mode, so simultaneous tabs cannot change another request's data source. The startup mode retains its configured data directory; the alternate mode stores its separate journal/watchlist/artifacts under `demo/` or `market/` within that directory. Training in the alternate mode is disabled; use the local CLI. No journal records are transferred between modes. News and AI in market mode require the corresponding configured providers.
+
 ## Live research and model reproduction
 
 Copy `stocksense-ai/backend/.env.example` to `.env` in that same backend directory. Leave keys empty unless using the corresponding provider. Live mode never substitutes demo fixtures. Run `.venv/bin/uvicorn main:app --app-dir stocksense-ai/backend --host 127.0.0.1 --port 8000`, then `npm --prefix stocksense-ai/frontend run dev -- --host 127.0.0.1`. Start one API worker only.

@@ -104,7 +104,7 @@ function AppLayout() {
           <TopBar />
         </ErrorBoundary>
         <main className="relative w-full flex-1 overflow-y-auto pt-14">
-          <div role="status" className="border-b border-teal/30 bg-navy-card px-4 py-2 text-xs text-teal">{config?.demo ? 'SIMULATED DEMO — all prices, articles, predictions and chat are synthetic. Journal entries are local practice records.' : 'Research only — delayed completed-bar snapshots, experimental models; not financial advice.'}</div>
+          <div role="status" className="border-b border-teal/30 bg-navy-card px-4 py-2 text-xs text-teal">{!config ? 'Checking data mode…' : config.demo ? 'SIMULATED DEMO — all prices, articles, predictions and chat are synthetic. Journal entries are local practice records.' : 'Research only — delayed completed-bar snapshots, experimental models; not financial advice.'}</div>
           <Outlet />
         </main>
         <ChatDrawer />

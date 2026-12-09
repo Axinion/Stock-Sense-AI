@@ -1,10 +1,10 @@
 import time
 from datetime import datetime, timezone
 
-from config import settings
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from persistence.database import get_db
+from runtime import settings
 
 router = APIRouter()
 START = time.monotonic()

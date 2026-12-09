@@ -1,3 +1,4 @@
+import { modeHeaders } from '../api/mode'
 import { useEffect, useState } from 'react'
 
 const defaultState = {
@@ -17,7 +18,7 @@ export function useAIStatus() {
 
     const fetchStatus = async () => {
       try {
-        const r = await fetch('/api/chat/status', { signal: controller.signal })
+        const r = await fetch('/api/chat/status', { headers: modeHeaders(), signal: controller.signal })
         if (!r.ok) throw new Error(String(r.status))
         const d = await r.json()
         if (cancelled) return

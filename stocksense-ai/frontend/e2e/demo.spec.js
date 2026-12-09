@@ -88,3 +88,25 @@ test('mobile viewport remains usable', async ({ page }) => {
   await expect(page.getByRole('textbox',{ name:'Search ticker' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 })
+
+
+test('demo switch persists, reloads mode and keeps market failures explicit', async ({ page }) => {
+  // No external providers: only stub upstream market routes, exercise real mode/config API.
+  await page.route('**/api/stocks/**', (route) => route.fulfill({ status:503, contentType:'application/json', body:JSON.stringify({ message:'Market data unavailable; retry later' }) }))
+  await page.route('**/api/chat/status', (route) => route.fulfill({ contentType:'application/json', body:JSON.stringify({ active_service:'none' }) }))
+  await page.goto('/settings')
+  const toggle = page.getByRole('switch', { name:/Demo mode/ })
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await toggle.click()
+  await expect(page.getByText(/MARKET DATA — delayed/)).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await page.goto('/chart')
+  await expect(page.getByText(/SIMULATED DEMO/)).toHaveCount(0)
+  await expect(page.getByText(/Market data unavailable/).first()).toBeVisible()
+  await page.goto('/settings')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByText(/SIMULATED DEMO/)).toBeVisible()
+})

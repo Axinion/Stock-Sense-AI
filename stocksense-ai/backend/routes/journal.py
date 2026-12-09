@@ -8,12 +8,12 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from config import settings
 from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import Response
 from persistence.database import get_db, ledger_rows, transaction, validate_ledger
 from persistence.ledger import calculate_pnl, money, number
 from pydantic import BaseModel, Field, field_validator
+from runtime import settings
 from schemas import CreatedTrade, Portfolio, Trade, TradeList
 from services.market import MarketUnavailable, market
 from services.symbols import Symbol

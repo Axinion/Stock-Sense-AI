@@ -1,3 +1,4 @@
+import { modeHeaders } from '../api/mode'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { parseSseBlocks } from '../api/sse'
@@ -40,7 +41,7 @@ export function useChat(ticker) {
     let reader
     try {
       const response = await fetch('/api/chat/stream', {
-        method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
+        method:'POST', headers:{...modeHeaders(), 'Content-Type':'application/json'}, signal:controller.signal,
         body:JSON.stringify({ ticker, message:text, history, ai_provider:useSettingsStore.getState().aiProvider }),
       })
       if (!response.ok) {

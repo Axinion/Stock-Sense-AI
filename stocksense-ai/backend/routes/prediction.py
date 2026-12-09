@@ -1,7 +1,7 @@
-from config import settings
 from fastapi import APIRouter, HTTPException, Request
 from models.price_predictor import predict
 from models.registry import load
+from runtime import settings
 from schemas import Prediction
 from services.jobs import QueueFull, train_child
 from services.symbols import Symbol

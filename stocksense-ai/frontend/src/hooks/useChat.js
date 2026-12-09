@@ -1,182 +1,86 @@
-import { useCallback, useRef, useState } from 'react'
+import { modeHeaders } from '../api/mode'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { useToastStore } from '../store/useToastStore'
+import { parseSseBlocks } from '../api/sse'
 
-function newId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
-}
-
-function parseSseBlocks(buffer, onEvent) {
-  const blocks = buffer.split('\n\n')
-  const rest = blocks.pop() ?? ''
-  for (const block of blocks) {
-    for (const rawLine of block.split('\n')) {
-      const line = rawLine.trim()
-      if (!line.startsWith('data:')) continue
-      const jsonStr = line.slice(5).trim()
-      if (!jsonStr) continue
-      try {
-        const data = JSON.parse(jsonStr)
-        onEvent(data)
-      } catch {
-        /* ignore malformed chunk */
-      }
-    }
-  }
-  return rest
-}
+const id = () => crypto.randomUUID()
 
 export function useChat(ticker) {
   const [messages, setMessages] = useState([])
   const [isStreaming, setIsStreaming] = useState(false)
   const [error, setError] = useState(null)
-  const inFlightRef = useRef(false)
-  const toastError = useToastStore((s) => s.error)
-
-  const clearHistory = useCallback(() => {
-    setMessages([])
-    setError(null)
+  const messagesRef = useRef([])
+  const active = useRef(null)
+  const update = useCallback((fn) => {
+    messagesRef.current = fn(messagesRef.current).slice(-200)
+    setMessages(messagesRef.current)
   }, [])
+  const cancel = useCallback(() => active.current?.abort(), [])
+  useEffect(() => () => active.current?.abort(), [ticker])
+  const clearHistory = useCallback(() => {
+    cancel()
+    update(() => [])
+    setError(null)
+  }, [cancel, update])
 
-  const sendMessage = useCallback(
-    async (userMessage) => {
-      const text = String(userMessage || '').trim()
-      if (!text || inFlightRef.current) return
-      inFlightRef.current = true
-
-      const def = useSettingsStore.getState().defaultTicker
-      const sym =
-        String(ticker || '').trim().toUpperCase() ||
-        String(def || 'AAPL').trim().toUpperCase() ||
-        'AAPL'
-      setError(null)
-
-      const userMsg = {
-        id: newId(),
-        role: 'user',
-        content: text,
-        timestamp: Date.now(),
-        source: null,
-      }
-      const placeholder = {
-        id: 'streaming',
-        role: 'assistant',
-        content: '',
-        timestamp: Date.now(),
-        source: null,
-      }
-
-      let historyForFetch = []
-      setMessages((prev) => {
-        historyForFetch = prev
-          .filter(
-            (m) =>
-              m.id !== 'streaming' &&
-              (m.role === 'user' || m.role === 'assistant'),
-          )
-          .slice(-10)
-          .map(({ role, content }) => ({ role, content }))
-        return [...prev, userMsg, placeholder]
+  const sendMessage = useCallback(async (message) => {
+    const text = String(message || '').trim()
+    if (!text || active.current) return
+    const controller = new AbortController()
+    active.current = controller
+    const history = messagesRef.current.filter((m) => m.ticker === ticker && m.complete && ['user','assistant'].includes(m.role))
+      .slice(-10).map(({ role, content }) => ({ role, content }))
+    const streamId = id()
+    const now = Date.now()
+    update((prev) => [...prev,
+      { id: id(), ticker, role:'user', content:text, timestamp:now, complete:true },
+      { id:streamId, ticker, role:'assistant', content:'', timestamp:now, complete:false, provisional:true }])
+    setIsStreaming(true)
+    setError(null)
+    let terminal = false
+    let reader
+    try {
+      const response = await fetch('/api/chat/stream', {
+        method:'POST', headers:{...modeHeaders(), 'Content-Type':'application/json'}, signal:controller.signal,
+        body:JSON.stringify({ ticker, message:text, history, ai_provider:useSettingsStore.getState().aiProvider }),
       })
-
-      setIsStreaming(true)
-
-      let streamError = null
-      let doneSource = null
-
-      const handleEvent = (data) => {
-        if (data.error) {
-          streamError = String(data.error)
-          return
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || `Request failed (${response.status})`)
+      }
+      reader = response.body?.getReader()
+      if (!reader) throw new Error('No response stream')
+      const handle = (event) => {
+        if (terminal) throw new Error('Duplicate event after terminal state')
+        if (event.type === 'error') {
+          terminal = true
+          throw new Error(event.error || 'Provider unavailable')
         }
-        if (data.token) {
-          const token = String(data.token)
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === 'streaming'
-                ? { ...m, content: m.content + token }
-                : m,
-            ),
-          )
-        }
-        if (data.done) {
-          if (data.source) doneSource = data.source
+        if (event.type === 'metadata') update((prev) => prev.map((m) => m.id === streamId ? { ...m, evidence:event.evidence, source:event.source, model:event.model } : m))
+        if (event.type === 'delta') update((prev) => prev.map((m) => m.id === streamId ? { ...m, content:m.content + event.token } : m))
+        if (event.type === 'completion') {
+          terminal = true
+          update((prev) => prev.map((m) => m.id === streamId ? { ...m, source:event.source, evidence:event.evidence, verification:event.verification, complete:true, provisional:false } : m))
         }
       }
-
-      try {
-        const ai_provider = useSettingsStore.getState().aiProvider
-        const res = await fetch('/api/chat/stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ticker: sym,
-            message: text,
-            history: historyForFetch,
-            ai_provider,
-          }),
-        })
-
-        if (!res.ok) {
-          throw new Error(`Request failed (${res.status})`)
-        }
-
-        const reader = res.body?.getReader()
-        if (!reader) {
-          throw new Error('No response stream')
-        }
-
-        const decoder = new TextDecoder()
-        let buf = ''
-
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          buf += decoder.decode(value, { stream: true })
-          buf = parseSseBlocks(buf, handleEvent)
-        }
-        buf = parseSseBlocks(buf + '\n\n', handleEvent)
-
-        if (streamError) {
-          setError(streamError)
-          toastError('AI service error. Try again.')
-          toastError(`Network error: ${streamError}`)
-          setMessages((prev) => prev.filter((m) => m.id !== 'streaming'))
-        } else {
-          setMessages((prev) =>
-            prev.map((m) => {
-              if (m.id !== 'streaming') return m
-              const src =
-                doneSource === 'groq' || doneSource === 'ollama'
-                  ? doneSource
-                  : null
-              return {
-                ...m,
-                id: newId(),
-                source: src,
-              }
-            }),
-          )
-        }
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : 'Chat request failed'
-        setError(msg)
-        toastError('AI service error. Try again.')
-        toastError(`Network error: ${msg}`)
-        setMessages((prev) => prev.filter((m) => m.id !== 'streaming'))
-      } finally {
-        inFlightRef.current = false
-        setIsStreaming(false)
+      const decoder = new TextDecoder()
+      let buffer = ''
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer = parseSseBlocks(buffer + decoder.decode(value, { stream:true }), handle)
       }
-    },
-    [ticker, toastError],
-  )
-
-  return {
-    messages,
-    isStreaming,
-    error,
-    sendMessage,
-    clearHistory,
-  }
+      buffer = parseSseBlocks(buffer + decoder.decode(), handle)
+      if (buffer.trim() || !terminal) throw new Error('Stream ended before completion; partial text is unverified')
+    } catch (e) {
+      const reason = e.name === 'AbortError' ? 'Cancelled; partial response is unverified' : e.message
+      setError(reason)
+      update((prev) => prev.map((m) => m.id === streamId ? { ...m, complete:false, provisional:false, failed:true } : m))
+    } finally {
+      await reader?.cancel().catch(() => {})
+      if (active.current === controller) active.current = null
+      setIsStreaming(false)
+    }
+  }, [ticker, update])
+  return { messages:messages.filter((m) => m.ticker === ticker), isStreaming, error, sendMessage, clearHistory, cancel }
 }

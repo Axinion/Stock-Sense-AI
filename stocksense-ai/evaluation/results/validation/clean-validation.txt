@@ -1,0 +1,116 @@
+.venv/bin/ruff check .
+All checks passed!
+.venv/bin/ruff format --check .
+47 files already formatted
+.venv/bin/mypy
+Success: no issues found in 6 source files
+npm --prefix stocksense-ai/frontend run lint -- --max-warnings=0
+
+> frontend@0.0.0 lint
+> eslint . --max-warnings=0
+
+.venv/bin/python -m pytest --cov=stocksense-ai/backend --cov-report=term-missing --cov-report=json --cov-report=xml
+============================= test session starts ==============================
+platform darwin -- Python 3.11.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-clean-checkout-3_60hx2e/repo
+configfile: pyproject.toml
+testpaths: stocksense-ai/backend/tests
+plugins: platformdirs-4.14.9, anyio-4.16.0, cov-6.1.1
+collected 102 items
+
+stocksense-ai/backend/tests/test_accounting.py .....................     [ 20%]
+stocksense-ai/backend/tests/test_runtime_contracts.py .................  [ 37%]
+stocksense-ai/backend/tests/test_services.py ........................... [ 63%]
+......                                                                   [ 69%]
+stocksense-ai/backend/tests/test_temporal.py ........................... [ 96%]
+....                                                                     [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /private/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-clean-checkout-3_60hx2e/repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_temporal.py::test_scaler_fit_is_train_only
+  /private/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-clean-checkout-3_60hx2e/repo/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:451: DeprecationWarning: scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are deprecated and will be removed in SciPy 1.18.0.
+    opt_res = optimize.minimize(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.11-final-0 _______________
+
+Name                                              Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------
+stocksense-ai/backend/bootstrap.py                    6      0   100%
+stocksense-ai/backend/config.py                      41      1    98%   46
+stocksense-ai/backend/main.py                       120     12    90%   114, 122-128, 163, 175, 198-212
+stocksense-ai/backend/models/evaluation.py          120      4    97%   119, 138, 243-244
+stocksense-ai/backend/models/features.py             65      0   100%
+stocksense-ai/backend/models/plotting.py             22      0   100%
+stocksense-ai/backend/models/price_predictor.py      37      1    97%   44
+stocksense-ai/backend/models/registry.py             78      5    94%   37, 44, 47, 60, 65
+stocksense-ai/backend/persistence/database.py        56      2    96%   51, 67
+stocksense-ai/backend/persistence/ledger.py          44      3    93%   12, 37, 55
+stocksense-ai/backend/routes/ai_chat.py              85     15    82%   38-39, 44, 49, 75, 77-79, 124-128, 132-133
+stocksense-ai/backend/routes/health.py               24      3    88%   34-35, 48
+stocksense-ai/backend/routes/journal.py             228     16    93%   61, 87, 215, 223, 227, 257, 265-266, 280-281, 324-325, 337-338, 418, 428
+stocksense-ai/backend/routes/prediction.py           50     17    66%   21-32, 51-54, 59-64, 76-77
+stocksense-ai/backend/routes/sentiment.py            14      2    86%   11, 21
+stocksense-ai/backend/routes/stocks.py               30      3    90%   13, 35, 55
+stocksense-ai/backend/schemas.py                    100      3    97%   34-36
+stocksense-ai/backend/services/cache.py              29      0   100%
+stocksense-ai/backend/services/chat.py              124     10    92%   24-25, 135, 154-155, 181, 219, 222, 238, 244
+stocksense-ai/backend/services/evidence.py           32      0   100%
+stocksense-ai/backend/services/jobs.py              111      9    92%   93, 145, 153, 156-158, 164-166
+stocksense-ai/backend/services/market.py            174     23    87%   56, 69-70, 151-157, 173-177, 183-184, 226, 251-255, 262-264, 269-270, 317
+stocksense-ai/backend/services/news.py              137     11    92%   45-46, 126, 135, 165, 235-236, 243, 314-316
+stocksense-ai/backend/services/symbols.py            10      0   100%
+stocksense-ai/backend/train_models.py                50     50     0%   3-97
+-------------------------------------------------------------------------------
+TOTAL                                              1787    190    89%
+Coverage XML written to file coverage.xml
+Coverage JSON written to file coverage.json
+====================== 102 passed, 10 warnings in 19.07s =======================
+.venv/bin/python scripts/check_coverage.py
+{"minimum_line_percent": 80, "critical_modules": 13, "failures": []}
+npm --prefix stocksense-ai/frontend test
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /private/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-clean-checkout-3_60hx2e/repo/stocksense-ai/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  18:27:59
+   Duration  941ms (environment 42%, import 29%, tests 11%, setup 10%, transform 8%)
+
+npm --prefix stocksense-ai/frontend run build
+
+> frontend@0.0.0 build
+> vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2082 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.58 kB │ gzip:   0.38 kB
+dist/assets/index-CAKIlVSA.css     34.36 kB │ gzip:   7.51 kB
+dist/assets/index-CTHjrlOg.js   1,119.39 kB │ gzip: 338.66 kB
+
+✓ built in 510ms
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

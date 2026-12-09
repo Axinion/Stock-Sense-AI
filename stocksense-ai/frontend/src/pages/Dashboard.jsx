@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -78,11 +78,11 @@ function MiniWatchlistCard({ ticker, price, change_pct, direction }) {
 }
 
 function SentimentBadge({ label }) {
-  const l = String(label || 'Neutral')
+  const l = String(label || 'Unavailable')
   const cls =
-    l === 'Bullish'
+    l === 'Positive'
       ? 'bg-success/20 text-success'
-      : l === 'Bearish'
+      : l === 'Negative'
         ? 'bg-danger/20 text-danger'
         : 'bg-navy-border text-muted'
   return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${cls}`}>{l}</span>

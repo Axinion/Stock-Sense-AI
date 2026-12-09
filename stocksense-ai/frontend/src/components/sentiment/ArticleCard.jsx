@@ -1,3 +1,4 @@
+import { safeUrl } from '../../utils/url'
 import { motion } from 'framer-motion'
 
 const MotionArticle = motion.article
@@ -13,7 +14,7 @@ import { formatRelativeTime } from '../../utils/time'
  * }}} props
  */
 export function ArticleCard({ article }) {
-  const label = article?.sentiment?.label || 'neutral'
+  const label = article?.sentiment?.label || 'unavailable'
   const score = article?.sentiment?.score
   const pct =
     score != null && Number.isFinite(Number(score))
@@ -21,19 +22,19 @@ export function ArticleCard({ article }) {
       : ''
 
   const badge =
-    label === 'bullish'
+    label === 'positive'
       ? {
           wrap: 'bg-success/20 text-success',
-          text: '↑ Bullish',
+          text: 'Positive tone',
         }
-      : label === 'bearish'
+      : label === 'negative'
         ? {
             wrap: 'bg-danger/20 text-danger',
-            text: '↓ Bearish',
+            text: 'Negative tone',
           }
         : {
             wrap: 'bg-muted/30 text-muted',
-            text: '→ Neutral',
+            text: label === 'neutral' ? 'Neutral tone' : 'Unavailable',
           }
 
   return (
@@ -59,12 +60,12 @@ export function ArticleCard({ article }) {
           {pct ? <span className="text-xs text-muted">{pct}</span> : null}
         </div>
         <a
-          href={article?.url || '#'}
+          href={safeUrl(article?.url)}
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs font-medium text-teal hover:text-teal-light"
         >
-          Read more →
+          {safeUrl(article?.url) ? 'Read source →' : 'No source link'}
         </a>
       </div>
     </MotionArticle>

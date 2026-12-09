@@ -1,0 +1,22 @@
+npm --prefix stocksense-ai/frontend run test:e2e
+
+> frontend@0.0.0 test:e2e
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/demo.spec.js:11:1 › keyless dashboard, chart, news and evidence-grounded chat (3.6s)
+  ✓  2 e2e/demo.spec.js:35:1 › watchlist persistence, journal FIFO, export and delete through UI (6.9s)
+  ✓  3 e2e/demo.spec.js:75:1 › stream cancellation preserves unverified state and copy shortcut (930ms)
+  ✓  4 e2e/demo.spec.js:85:1 › mobile viewport remains usable (558ms)
+
+  4 passed (15.4s)
+[WebServer] INFO:     Started server process [56967]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[WebServer] (node:57011) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:57066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

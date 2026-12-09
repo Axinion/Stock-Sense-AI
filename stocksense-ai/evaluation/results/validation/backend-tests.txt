@@ -1,0 +1,22 @@
+........................................................................ [ 70%]
+..............................                                           [100%]
+=============================== warnings summary ===============================
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_runtime_contracts.py::test_full_evaluation_protocol_and_immutable_outputs
+stocksense-ai/backend/tests/test_temporal.py::test_scaler_fit_is_train_only
+  /Users/mihirpandya/Documents/ChatGPT/Projects/Stock-Sense-AI/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:451: DeprecationWarning: scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are deprecated and will be removed in SciPy 1.18.0.
+    opt_res = optimize.minimize(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.11-final-0 _______________
+
+Coverage XML written to file coverage.xml
+Coverage JSON written to file coverage.json
+102 passed, 9 warnings in 6.08s

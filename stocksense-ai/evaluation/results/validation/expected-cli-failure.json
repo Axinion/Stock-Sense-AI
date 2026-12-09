@@ -1,0 +1,6 @@
+{
+  "case": "missing requested CSV; batch must fail nonzero",
+  "exit_code": 1,
+  "output": "{\n  \"failures\": [\n    {\n      \"symbol\": \"AAPL\",\n      \"error_type\": \"FileNotFoundError\",\n      \"message\": \"[Errno 2] No such file or directory: '/var/folders/k9/86f4cq750kg2ml726zhg1twh0000gn/T/stocksense-negative-cli-8q8g8v87/missing/AAPL.csv'\"\n    }\n  ]\n}\n",
+  "expected_failure": true
+}

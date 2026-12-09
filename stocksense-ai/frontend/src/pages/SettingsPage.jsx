@@ -1,11 +1,13 @@
-import axios from 'axios'
+import { selectMode } from '../api/mode'
+import { useRuntimeConfig } from '../hooks/useRuntimeConfig'
+import axios from '../api/client'
 import { useCallback, useEffect, useState } from 'react'
 import ConfirmModal from '../components/ui/ConfirmModal'
 import Skeleton from '../components/ui/Skeleton'
 import ToggleSwitch from '../components/ui/ToggleSwitch'
 import { useAIStatus } from '../hooks/useAIStatus'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { useToastStore } from '../store/useToastStore'
+import { toastActions } from '../store/useToastStore'
 
 function SectionTitle({ children }) {
   return (
@@ -59,7 +61,8 @@ function formatTrainedAt(s) {
 }
 
 export default function SettingsPage() {
-  const toast = useToastStore()
+  const config = useRuntimeConfig()
+  const toast = toastActions
   const saved = useCallback(() => toast.success('✅ Saved', 1500), [toast])
   const ai = useAIStatus()
 
@@ -142,7 +145,7 @@ export default function SettingsPage() {
 
   const onTrainNew = async () => {
     const t = trainTicker.trim().toUpperCase()
-    if (!/^[A-Z]{1,5}$/.test(t)) {
+    if (!/^(?:[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,5})?|\^[A-Z]{1,8})$/.test(t)) {
       toast.warning('Enter a valid ticker (1–5 letters)')
       return
     }
@@ -153,7 +156,7 @@ export default function SettingsPage() {
   const clearWatchlist = async () => {
     setBusy(true)
     try {
-      await axios.delete('/api/journal/watchlist/all')
+      await axios.delete('/api/journal/watchlist/all', { headers: { 'X-Confirm-Delete': 'all watchlist' } })
       toast.success('Watchlist cleared')
       saved()
       setClearWlOpen(false)
@@ -167,7 +170,7 @@ export default function SettingsPage() {
   const clearAllTrades = async () => {
     setBusy(true)
     try {
-      await axios.delete('/api/journal/trades/all')
+      await axios.delete('/api/journal/trades/all', { headers: { 'X-Confirm-Delete': 'all trades' } })
       toast.success('All trades deleted')
       saved()
       setClearTradesOpen(false)
@@ -187,6 +190,25 @@ export default function SettingsPage() {
       <div className="mt-10 max-w-3xl space-y-12">
         <section>
           <SectionTitle>Market Data</SectionTitle>
+          {config ? (
+            <div className="mb-6 rounded-lg border border-navy-border bg-navy-card p-4">
+              {config.mode_switch_allowed ? (
+                <ToggleSwitch
+                  checked={config.demo}
+                  onChange={selectMode}
+                  label="Demo mode"
+                  hint="On: simulated prices, news, predictions and chat. Off: market data from external providers. Switching reloads the app."
+                />
+              ) : <div>
+                <p className="text-sm text-muted">Demo mode is locked on this public instance.</p>
+                <button type="button" onClick={() => selectMode(true)} className="mt-2 text-sm text-teal hover:underline">Reload in demo mode</button>
+              </div>}
+              <p className="mt-3 text-xs text-teal">
+                {config.demo ? 'SIMULATED — sample data only.' : 'MARKET DATA — delayed completed daily closes, not real-time quotes.'}
+              </p>
+              <p className="mt-2 text-xs text-muted">Your selection is saved in this browser. Each mode keeps a separate journal and watchlist. Market mode needs internet; optional news and AI need configured providers. Unavailable data stays unavailable.</p>
+            </div>
+          ) : <p className="mb-6 text-xs text-muted">Connecting to data mode settings…</p>}
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-white">Default ticker on startup</label>
@@ -262,7 +284,7 @@ export default function SettingsPage() {
           <SectionTitle>AI Assistant</SectionTitle>
           <div className="space-y-6">
             <div>
-              <p className="mb-3 text-xs text-muted">Auto tries Groq first, then Ollama</p>
+              <p className="mb-3 text-xs text-muted">Auto uses local Ollama only. Selecting Groq sends your messages and public evidence to its cloud API; provider charges may apply.</p>
               <div className="flex flex-wrap gap-2">
                 <RadioPill
                   name="aiProvider"

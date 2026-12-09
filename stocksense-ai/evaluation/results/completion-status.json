@@ -1,0 +1,72 @@
+{
+  "audit_sha": "74f1649948168124fb07e12489aaef7d4abb3142",
+  "final_tested_implementation_sha": "20c383c295ce728fe123d78e22e592fa878d1261",
+  "branch": "codex/flagship-upgrade",
+  "verdict": "DEMO-READY / RESEARCH VALIDATION PENDING",
+  "backend_tests_passed": 102,
+  "frontend_tests_passed": 15,
+  "browser_tests_passed": 4,
+  "requirements": [
+    {
+      "id": "SS-01",
+      "status": "partial",
+      "scope": "Native keyless setup and fresh cached clone verified; containers and uncached timing unverified"
+    },
+    {
+      "id": "SS-02",
+      "status": "verified_with_limitations",
+      "scope": "US/XNYS/USD snapshots; point-in-time and redistribution limitations explicit"
+    },
+    {
+      "id": "SS-03",
+      "status": "verified_experimental",
+      "scope": "Actual seven-ticker purged baseline/calibration/ablation evaluation; no edge claim"
+    },
+    {
+      "id": "SS-04",
+      "status": "verified_local",
+      "scope": "JSON versions, integrity, explicit promotion, bounded cancellable jobs/cache"
+    },
+    {
+      "id": "SS-05",
+      "status": "partial",
+      "scope": "Real FinBERT diagnostic run; training overlap and missing human news labels"
+    },
+    {
+      "id": "SS-06",
+      "status": "partial",
+      "scope": "Grounding/stream contracts and mock oracle verified; real LLM unavailable"
+    },
+    {
+      "id": "SS-07",
+      "status": "verified_declared_scope",
+      "scope": "Long-only USD FIFO, transactions, fees, migrations, backup/restore/restart and UI CRUD"
+    },
+    {
+      "id": "SS-08",
+      "status": "verified_local_with_audit_limits",
+      "scope": "Public demo denies journal/training; advisory/heuristic scans, not security certification"
+    },
+    {
+      "id": "SS-09",
+      "status": "partial_broader_audit",
+      "scope": "Core responsive/keyboard/stream/CRUD/chart journeys pass; full accessibility/cross-browser review pending"
+    },
+    {
+      "id": "SS-10",
+      "status": "partial",
+      "scope": "Local gates pass; hosted CI and container execution unverified"
+    },
+    {
+      "id": "SS-11",
+      "status": "verified_local_with_limits",
+      "scope": "Actual synthetic/FinBERT measurements; no original-backend speedup or cloud/SLA claim"
+    },
+    {
+      "id": "SS-12",
+      "status": "verified_repository",
+      "scope": "Repository documentation and claims reconciled; external files reverted/excluded by owner"
+    }
+  ],
+  "external_edits": "reverted; original hashes verified; temporary worktree and branch removed; owner excluded further changes"
+}

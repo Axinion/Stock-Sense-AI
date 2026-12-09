@@ -14,6 +14,7 @@ import { useStockStore } from '../store/useStockStore'
 
 export default function JournalPage() {
   const [formOpen, setFormOpen] = useState(false)
+  const [editingTrade, setEditingTrade] = useState(null)
   const [burst, setBurst] = useState(false)
   const formOpenRef = useRef(false)
 
@@ -34,12 +35,13 @@ export default function JournalPage() {
     refreshingPortfolio,
     lastPortfolioAt,
     addTrade,
+    updateTrade,
     deleteTrade,
     refreshPortfolio,
   } = useJournal()
 
   useEffect(() => {
-    useStockStore.getState().registerJournalOpenTradeForm(() => setFormOpen(true))
+    useStockStore.getState().registerJournalOpenTradeForm(() => { setEditingTrade(null); setFormOpen(true) })
     useStockStore.getState().registerJournalCloseTradeForm(() => {
       if (!formOpenRef.current) return false
       setFormOpen(false)
@@ -71,7 +73,7 @@ export default function JournalPage() {
             <ExportButton />
             <button
               type="button"
-              onClick={() => setFormOpen(true)}
+              onClick={() => { setEditingTrade(null); setFormOpen(true) }}
               className="rounded-lg bg-teal px-5 py-2.5 text-sm font-semibold text-navy transition hover:bg-teal-light"
             >
               Log trade
@@ -84,7 +86,7 @@ export default function JournalPage() {
           ))}
         </div>
         <div className="mb-8">
-          <h2 className="mb-3 text-lg font-semibold text-white">📈 Portfolio Performance</h2>
+          <h2 className="mb-3 text-lg font-semibold text-white">📈 Position value (trade dates)</h2>
           <Skeleton height="220px" rounded="lg" />
         </div>
         <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -102,7 +104,8 @@ export default function JournalPage() {
         <TradeForm
           isOpen={formOpen}
           onClose={() => setFormOpen(false)}
-          onSubmit={addTrade}
+          initialTrade={editingTrade}
+        onSubmit={editingTrade ? (data) => updateTrade(editingTrade.id, data) : addTrade}
           defaultTicker={activeTicker}
         />
       </div>
@@ -125,7 +128,7 @@ export default function JournalPage() {
           <ExportButton />
           <button
             type="button"
-            onClick={() => setFormOpen(true)}
+            onClick={() => { setEditingTrade(null); setFormOpen(true) }}
             className="rounded-lg bg-teal px-5 py-2.5 text-sm font-semibold text-navy transition hover:bg-teal-light"
           >
             Log trade
@@ -141,8 +144,8 @@ export default function JournalPage() {
 
       <StatsBar stats={stats} loading={loading} />
       <div className="mb-8">
-        <h2 className="mb-3 text-lg font-semibold text-white">📈 Portfolio Performance</h2>
-        <PortfolioChart refreshKey={trades.length} />
+        <h2 className="mb-3 text-lg font-semibold text-white">📈 Position value (trade dates)</h2>
+        <PortfolioChart refreshKey={lastPortfolioAt} />
       </div>
 
       <PortfolioSummary
@@ -168,14 +171,16 @@ export default function JournalPage() {
       <TradesTable
         trades={trades}
         onDelete={deleteTrade}
+        onEdit={(trade) => { setEditingTrade(trade); setFormOpen(true) }}
         loading={loading}
-        onEmptyLogTrade={() => setFormOpen(true)}
+        onEmptyLogTrade={() => { setEditingTrade(null); setFormOpen(true) }}
       />
 
       <TradeForm
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        onSubmit={addTrade}
+        initialTrade={editingTrade}
+        onSubmit={editingTrade ? (data) => updateTrade(editingTrade.id, data) : addTrade}
         onSuccess={() => {
           setBurst(true)
           window.setTimeout(() => setBurst(false), 650)

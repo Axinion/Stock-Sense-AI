@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback } from 'react'
 import { useToastStore } from '../store/useToastStore'
 import { useStockStore } from '../store/useStockStore'

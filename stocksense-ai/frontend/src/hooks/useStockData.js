@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback, useEffect, useState } from 'react'
 
 function extractErrorMessage(err) {
@@ -51,18 +51,22 @@ export function useStockData(ticker, opts = {}) {
     }
 
     let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
+    setQuote(null)
+    setHistory([])
+    setIndicators(null)
     setError(null)
 
     const run = async () => {
       try {
         const [q, h, ind] = await Promise.all([
-          axios.get(`/api/stocks/quote/${encodeURIComponent(sym)}`),
+          axios.get(`/api/stocks/quote/${encodeURIComponent(sym)}`, { signal: controller.signal }),
           axios.get(
-            `/api/stocks/history/${encodeURIComponent(sym)}?period=${encodeURIComponent(historyPeriod)}&interval=${encodeURIComponent(historyInterval)}`,
+            `/api/stocks/history/${encodeURIComponent(sym)}?period=${encodeURIComponent(historyPeriod)}&interval=${encodeURIComponent(historyInterval)}`, { signal: controller.signal },
           ),
           axios.get(
-            `/api/stocks/indicators/${encodeURIComponent(sym)}?period=${encodeURIComponent(indicatorPeriod)}`,
+            `/api/stocks/indicators/${encodeURIComponent(sym)}?period=${encodeURIComponent(indicatorPeriod)}`, { signal: controller.signal },
           ),
         ])
         if (cancelled) return
@@ -84,6 +88,7 @@ export function useStockData(ticker, opts = {}) {
     run()
     return () => {
       cancelled = true
+      controller.abort()
     }
   }, [ticker, historyPeriod, historyInterval, indicatorPeriod, reloadToken])
 

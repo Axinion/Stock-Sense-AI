@@ -16,12 +16,12 @@ export function MACDPanel({ data }) {
   const rows = Array.isArray(data) ? data : []
 
   return (
-    <div className="relative h-[120px] w-full">
+    <div role="img" aria-label={`MACD daily series: ${rows.length} observations; missing values are gaps`} className="relative h-[120px] w-full">
       <span className="absolute left-2 top-1 z-10 text-xs text-muted">MACD (12,26,9)</span>
       <ResponsiveContainer width="100%" height={120}>
         <ComposedChart data={rows} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="#21262D" vertical={false} strokeDasharray="3 3" />
-          <XAxis dataKey="idx" type="number" hide />
+          <XAxis dataKey="idx" type="number" domain={['dataMin', 'dataMax']} hide />
           <YAxis
             width={44}
             stroke="#8B949E"
@@ -44,7 +44,7 @@ export function MACDPanel({ data }) {
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            connectNulls
+            connectNulls={false}
           />
           <Line
             type="monotone"
@@ -53,7 +53,7 @@ export function MACDPanel({ data }) {
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            connectNulls
+            connectNulls={false}
           />
         </ComposedChart>
       </ResponsiveContainer>

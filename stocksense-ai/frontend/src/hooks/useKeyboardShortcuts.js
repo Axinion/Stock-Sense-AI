@@ -105,7 +105,7 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      if (mod && (event.key === 'c' || event.key === 'C')) {
+      if (mod && event.shiftKey && (event.key === 'c' || event.key === 'C')) {
         if (typing) return
         if (hasTextSelection()) return
         event.preventDefault()

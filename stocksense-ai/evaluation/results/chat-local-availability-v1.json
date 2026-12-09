@@ -1,0 +1,6 @@
+{
+  "status": "BLOCKED",
+  "provider": "ollama",
+  "reason": "Local Ollama/model unavailable; no cloud fallback attempted",
+  "cases": 60
+}

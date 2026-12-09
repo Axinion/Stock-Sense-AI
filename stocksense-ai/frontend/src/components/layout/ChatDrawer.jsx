@@ -1,9 +1,13 @@
+import { useCallback } from 'react'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useStockStore } from '../../store/useStockStore'
 import ChatPage from '../../pages/ChatPage'
 
 export function ChatDrawer() {
   const open = useStockStore((s) => s.chatDrawerOpen)
   const setOpen = useStockStore((s) => s.setChatDrawerOpen)
+  const close = useCallback(() => setOpen(false), [setOpen])
+  const dialogRef = useFocusTrap(open, close)
   const toggle = useStockStore((s) => s.toggleChatDrawer)
   const streaming = useStockStore((s) => s.chatIsStreaming)
 
@@ -31,6 +35,10 @@ export function ChatDrawer() {
       ) : null}
 
       <aside
+        ref={dialogRef}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open || undefined}
+        aria-label="Research chat"
         className={`fixed bottom-0 right-0 top-14 z-[56] flex w-[420px] max-w-[100vw] flex-col border-l border-navy-border bg-navy shadow-2xl transition-transform duration-300 ease-out ${
           open ? 'translate-x-0' : 'pointer-events-none translate-x-full'
         }`}

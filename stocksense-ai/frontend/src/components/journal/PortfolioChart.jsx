@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import axios from 'axios'
+import axios from '../../api/client'
 import {
   Area,
   AreaChart,
@@ -46,7 +46,8 @@ function CustomTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null
   const row = payload[0]?.payload
   if (!row) return null
-  const value = Number(row.value || 0)
+  if (row.value == null) return <p>Valuation unavailable</p>
+  const value = Number(row.value)
   const invested = Number(row.invested || 0)
   const pnl = value - invested
   const pct = invested > 0 ? (pnl / invested) * 100 : 0
@@ -116,7 +117,7 @@ export default function PortfolioChart({ refreshKey = 0 }) {
   if (history.length === 0) {
     return (
       <div className="h-[220px] rounded-xl border border-dashed border-navy-border bg-navy-card/50 px-4 py-8 text-center text-muted">
-        Log trades to see portfolio performance
+        Log trades to see position values (USD; not time-weighted returns)
       </div>
     )
   }

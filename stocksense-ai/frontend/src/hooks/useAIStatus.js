@@ -1,3 +1,4 @@
+import { modeHeaders } from '../api/mode'
 import { useEffect, useState } from 'react'
 
 const defaultState = {
@@ -13,10 +14,11 @@ export function useAIStatus() {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
 
     const fetchStatus = async () => {
       try {
-        const r = await fetch('/api/chat/status')
+        const r = await fetch('/api/chat/status', { headers: modeHeaders(), signal: controller.signal })
         if (!r.ok) throw new Error(String(r.status))
         const d = await r.json()
         if (cancelled) return
@@ -41,6 +43,7 @@ export function useAIStatus() {
     const id = window.setInterval(fetchStatus, 30_000)
     return () => {
       cancelled = true
+      controller.abort()
       window.clearInterval(id)
     }
   }, [])

@@ -35,46 +35,7 @@ function pushRecent(ticker) {
   writeRecent(next)
 }
 
-function getEasternMarketStatus(date = new Date()) {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    weekday: 'short',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: false,
-  })
-  const parts = formatter.formatToParts(date)
-  const m = {}
-  for (const { type, value } of parts) {
-    if (type !== 'literal') m[type] = value
-  }
-  const weekday = m.weekday
-  const hour = parseInt(m.hour, 10)
-  const minute = parseInt(m.minute, 10)
-  const mins = hour * 60 + minute
-
-  if (weekday === 'Sat' || weekday === 'Sun') {
-    return { label: 'Market Closed', variant: 'closed' }
-  }
-
-  const openStart = 9 * 60 + 30
-  const openEnd = 16 * 60
-  const extMorningEnd = openStart
-  const extMorningStart = 4 * 60
-  const extEveningStart = openEnd
-  const extEveningEnd = 20 * 60
-
-  if (mins >= openStart && mins < openEnd) {
-    return { label: 'Market Open', variant: 'open' }
-  }
-  if (
-    (mins >= extMorningStart && mins < extMorningEnd) ||
-    (mins >= extEveningStart && mins < extEveningEnd)
-  ) {
-    return { label: 'Extended Hours', variant: 'extended' }
-  }
-  return { label: 'Market Closed', variant: 'closed' }
-}
+function getEasternMarketStatus() { return { label: 'Completed daily snapshots', variant: 'closed' } }
 
 function formatNyClock(date) {
   return new Intl.DateTimeFormat('en-US', {

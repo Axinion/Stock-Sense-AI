@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion as M } from 'framer-motion'
 
 const COLORS = ['#00B4D8', '#48BB78', '#F6AD55', '#8B5CF6', '#FFFFFF']
 
@@ -26,7 +26,7 @@ export default function SuccessBurst({ show, x = '50%', y = '24%' }) {
         >
           <div className="absolute" style={{ left: x, top: y }}>
             {particles.map((p) => (
-              <motion.span
+              <M.span
                 key={p.id}
                 className="absolute h-2 w-2 rounded-full"
                 style={{ backgroundColor: p.color }}
@@ -41,7 +41,7 @@ export default function SuccessBurst({ show, x = '50%', y = '24%' }) {
                 transition={{ duration: 0.75, ease: 'easeOut' }}
               />
             ))}
-            <motion.span
+            <M.span
               className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal"
               initial={{ scale: 0.25, opacity: 0.9 }}
               animate={{ scale: 2.5, opacity: 0 }}

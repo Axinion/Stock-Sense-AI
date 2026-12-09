@@ -1,56 +1,96 @@
-#!/usr/bin/env python3
-"""
-Pre-train XGBoost direction models for common tickers.
+"""Explicit reproducible evaluation/training CLI. Never performs implicit downloads."""
 
-Run from the stocksense-ai project root:
-  python backend/train_models.py
-"""
+import argparse
+import json
+from pathlib import Path
 
-from __future__ import annotations
-
-import time
-from typing import Any
-
-from models.price_predictor import train_model
-
-TICKERS = ["AAPL", "TSLA", "NVDA", "MSFT", "GOOGL", "AMZN", "SPY"]
-SLEEP_SEC = 2.0
+import bootstrap  # noqa: F401
+import pandas as pd
+from models.evaluation import evaluate
+from models.registry import promote, save
+from services.market import synthetic
+from services.symbols import canonical_symbol
 
 
-def main() -> None:
-    results: list[dict[str, Any]] = []
-    for i, ticker in enumerate(TICKERS):
-        if i > 0:
-            time.sleep(SLEEP_SEC)
-        print(f"\n📊 Training {ticker}...")
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--tickers", nargs="+", default=["AAPL"])
+    p.add_argument("--synthetic", action="store_true")
+    p.add_argument("--csv-dir", type=Path)
+    p.add_argument("--source", default="owner-provided dataset")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--save", action="store_true")
+    p.add_argument("--promote", action="store_true")
+    p.add_argument("--allow-experimental", action="store_true")
+    args = p.parse_args()
+    if args.synthetic == bool(args.csv_dir):
+        p.error(
+            "Choose exactly one of --synthetic or --csv-dir (Date,Open,High,Low,Close,Volume CSV)"
+        )
+    if args.promote and not args.save:
+        p.error("--promote requires --save")
+    failures = []
+    for value in args.tickers:
+        symbol = canonical_symbol(value)
         try:
-            result = train_model(ticker, period="5y")
-            acc = float(result.get("accuracy", 0.0))
-            print(f"✅ {ticker}: {acc:.1%} accuracy")
-            results.append(
-                {"ticker": ticker, "ok": True, "accuracy": acc, "error": None}
+            raw = (
+                synthetic(symbol)
+                if args.synthetic
+                else pd.read_csv(
+                    args.csv_dir / f"{symbol}.csv", index_col="Date", parse_dates=True
+                )
             )
-        except Exception as e:
-            print(f"❌ {ticker} failed: {e}")
-            results.append(
-                {"ticker": ticker, "ok": False, "accuracy": None, "error": str(e)}
-            )
+            if args.csv_dir and (args.csv_dir / "manifest.json").exists():
+                manifest = json.loads((args.csv_dir / "manifest.json").read_text())
+                snapshot = manifest.get("datasets", {}).get(symbol)
+                if snapshot:
+                    import hashlib
 
-    print("\n" + "=" * 56)
-    print("SUMMARY")
-    print("=" * 56)
-    w_t = max(6, max(len(r["ticker"]) for r in results))
-    header = f"{'Ticker':<{w_t}}  {'Status':<10}  {'Accuracy':<12}  Error"
-    print(header)
-    print("-" * len(header))
-    for r in results:
-        st = "OK" if r["ok"] else "FAILED"
-        acc_s = f"{r['accuracy']:.1%}" if r["ok"] and r["accuracy"] is not None else "—"
-        err = (r["error"] or "")[:40] + ("…" if r["error"] and len(r["error"]) > 40 else "")
-        print(f"{r['ticker']:<{w_t}}  {st:<10}  {acc_s:<12}  {err}")
-    ok_n = sum(1 for r in results if r["ok"])
-    print("-" * len(header))
-    print(f"Completed {ok_n}/{len(results)} successfully.")
+                    if (
+                        hashlib.sha256(
+                            (args.csv_dir / f"{symbol}.csv").read_bytes()
+                        ).hexdigest()
+                        != snapshot["sha256"]
+                    ):
+                        raise ValueError("Input snapshot checksum mismatch")
+                raw.attrs.update(
+                    retrieved_at=manifest.get("retrieved_at"), input_snapshot=snapshot
+                )
+            report, model = evaluate(
+                raw,
+                symbol,
+                source="synthetic-v1" if args.synthetic else args.source,
+                simulated=args.synthetic,
+                output=args.output,
+            )
+            if args.save:
+                meta = save(symbol, model, report)
+                if args.promote:
+                    promote(
+                        symbol,
+                        meta["version"],
+                        allow_experimental=args.allow_experimental,
+                    )
+            print(
+                json.dumps(
+                    {
+                        "symbol": symbol,
+                        "selected_on_development": report["selected_on_development"],
+                        "simulated": args.synthetic,
+                    }
+                )
+            )
+        except Exception as exc:
+            failures.append(
+                {
+                    "symbol": symbol,
+                    "error_type": type(exc).__name__,
+                    "message": str(exc),
+                }
+            )
+    if failures:
+        print(json.dumps({"failures": failures}, indent=2))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

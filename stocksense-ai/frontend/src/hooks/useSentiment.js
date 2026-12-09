@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '../api/client'
 import { useCallback, useEffect, useState } from 'react'
 import { useSettingsStore } from '../store/useSettingsStore'
 
@@ -49,13 +49,14 @@ export function useSentiment(ticker, enabled = true) {
     }
 
     let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
     const run = async () => {
       try {
         const { data } = await axios.get(
-          `/api/sentiment/aggregate/${encodeURIComponent(sym)}`,
+          `/api/sentiment/aggregate/${encodeURIComponent(sym)}?count=${newsCount}`, { signal: controller.signal },
         )
         if (cancelled) return
         setSentimentData(data)
@@ -72,6 +73,7 @@ export function useSentiment(ticker, enabled = true) {
     run()
     return () => {
       cancelled = true
+      controller.abort()
     }
   }, [ticker, reloadToken, enabled, newsCount])
 

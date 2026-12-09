@@ -114,5 +114,5 @@ export function CandlestickChart({ data, chartType = 'candlestick' }) {
     chart.timeScale().fitContent()
   }, [data, chartType])
 
-  return <div ref={containerRef} className="h-full w-full min-h-[200px]" />
+  return <div role="img" aria-label={`USD OHLCV chart, ${data?.length || 0} bars; UTC session-date axis. Missing bars are not filled.`} ref={containerRef} className="h-full w-full min-h-[200px]" />
 }

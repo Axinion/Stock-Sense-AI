@@ -1,0 +1,266 @@
+{
+  "totals": {
+    "covered_lines": 1602,
+    "num_statements": 1793,
+    "percent_covered": 89.34746235359732,
+    "percent_covered_display": "89",
+    "missing_lines": 191,
+    "excluded_lines": 12,
+    "percent_statements_covered": 89.34746235359732,
+    "percent_statements_covered_display": "89"
+  },
+  "modules": {
+    "stocksense-ai/backend/bootstrap.py": {
+      "covered_lines": 6,
+      "num_statements": 6,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/config.py": {
+      "covered_lines": 40,
+      "num_statements": 41,
+      "percent_covered": 97.5609756097561,
+      "percent_covered_display": "98",
+      "missing_lines": 1,
+      "excluded_lines": 0,
+      "percent_statements_covered": 97.5609756097561,
+      "percent_statements_covered_display": "98"
+    },
+    "stocksense-ai/backend/main.py": {
+      "covered_lines": 108,
+      "num_statements": 120,
+      "percent_covered": 90.0,
+      "percent_covered_display": "90",
+      "missing_lines": 12,
+      "excluded_lines": 0,
+      "percent_statements_covered": 90.0,
+      "percent_statements_covered_display": "90"
+    },
+    "stocksense-ai/backend/models/evaluation.py": {
+      "covered_lines": 116,
+      "num_statements": 120,
+      "percent_covered": 96.66666666666667,
+      "percent_covered_display": "97",
+      "missing_lines": 4,
+      "excluded_lines": 0,
+      "percent_statements_covered": 96.66666666666667,
+      "percent_statements_covered_display": "97"
+    },
+    "stocksense-ai/backend/models/features.py": {
+      "covered_lines": 65,
+      "num_statements": 65,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/models/plotting.py": {
+      "covered_lines": 22,
+      "num_statements": 22,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/models/price_predictor.py": {
+      "covered_lines": 41,
+      "num_statements": 43,
+      "percent_covered": 95.34883720930233,
+      "percent_covered_display": "95",
+      "missing_lines": 2,
+      "excluded_lines": 0,
+      "percent_statements_covered": 95.34883720930233,
+      "percent_statements_covered_display": "95"
+    },
+    "stocksense-ai/backend/models/registry.py": {
+      "covered_lines": 73,
+      "num_statements": 78,
+      "percent_covered": 93.58974358974359,
+      "percent_covered_display": "94",
+      "missing_lines": 5,
+      "excluded_lines": 0,
+      "percent_statements_covered": 93.58974358974359,
+      "percent_statements_covered_display": "94"
+    },
+    "stocksense-ai/backend/persistence/database.py": {
+      "covered_lines": 54,
+      "num_statements": 56,
+      "percent_covered": 96.42857142857143,
+      "percent_covered_display": "96",
+      "missing_lines": 2,
+      "excluded_lines": 0,
+      "percent_statements_covered": 96.42857142857143,
+      "percent_statements_covered_display": "96"
+    },
+    "stocksense-ai/backend/persistence/ledger.py": {
+      "covered_lines": 41,
+      "num_statements": 44,
+      "percent_covered": 93.18181818181819,
+      "percent_covered_display": "93",
+      "missing_lines": 3,
+      "excluded_lines": 0,
+      "percent_statements_covered": 93.18181818181819,
+      "percent_statements_covered_display": "93"
+    },
+    "stocksense-ai/backend/routes/ai_chat.py": {
+      "covered_lines": 70,
+      "num_statements": 85,
+      "percent_covered": 82.3529411764706,
+      "percent_covered_display": "82",
+      "missing_lines": 15,
+      "excluded_lines": 0,
+      "percent_statements_covered": 82.3529411764706,
+      "percent_statements_covered_display": "82"
+    },
+    "stocksense-ai/backend/routes/health.py": {
+      "covered_lines": 21,
+      "num_statements": 24,
+      "percent_covered": 87.5,
+      "percent_covered_display": "88",
+      "missing_lines": 3,
+      "excluded_lines": 0,
+      "percent_statements_covered": 87.5,
+      "percent_statements_covered_display": "88"
+    },
+    "stocksense-ai/backend/routes/journal.py": {
+      "covered_lines": 212,
+      "num_statements": 228,
+      "percent_covered": 92.98245614035088,
+      "percent_covered_display": "93",
+      "missing_lines": 16,
+      "excluded_lines": 0,
+      "percent_statements_covered": 92.98245614035088,
+      "percent_statements_covered_display": "93"
+    },
+    "stocksense-ai/backend/routes/prediction.py": {
+      "covered_lines": 33,
+      "num_statements": 50,
+      "percent_covered": 66.0,
+      "percent_covered_display": "66",
+      "missing_lines": 17,
+      "excluded_lines": 0,
+      "percent_statements_covered": 66.0,
+      "percent_statements_covered_display": "66"
+    },
+    "stocksense-ai/backend/routes/sentiment.py": {
+      "covered_lines": 12,
+      "num_statements": 14,
+      "percent_covered": 85.71428571428571,
+      "percent_covered_display": "86",
+      "missing_lines": 2,
+      "excluded_lines": 0,
+      "percent_statements_covered": 85.71428571428571,
+      "percent_statements_covered_display": "86"
+    },
+    "stocksense-ai/backend/routes/stocks.py": {
+      "covered_lines": 27,
+      "num_statements": 30,
+      "percent_covered": 90.0,
+      "percent_covered_display": "90",
+      "missing_lines": 3,
+      "excluded_lines": 0,
+      "percent_statements_covered": 90.0,
+      "percent_statements_covered_display": "90"
+    },
+    "stocksense-ai/backend/schemas.py": {
+      "covered_lines": 97,
+      "num_statements": 100,
+      "percent_covered": 97.0,
+      "percent_covered_display": "97",
+      "missing_lines": 3,
+      "excluded_lines": 0,
+      "percent_statements_covered": 97.0,
+      "percent_statements_covered_display": "97"
+    },
+    "stocksense-ai/backend/services/cache.py": {
+      "covered_lines": 29,
+      "num_statements": 29,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/services/chat.py": {
+      "covered_lines": 114,
+      "num_statements": 124,
+      "percent_covered": 91.93548387096774,
+      "percent_covered_display": "92",
+      "missing_lines": 10,
+      "excluded_lines": 0,
+      "percent_statements_covered": 91.93548387096774,
+      "percent_statements_covered_display": "92"
+    },
+    "stocksense-ai/backend/services/evidence.py": {
+      "covered_lines": 32,
+      "num_statements": 32,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/services/jobs.py": {
+      "covered_lines": 102,
+      "num_statements": 111,
+      "percent_covered": 91.89189189189189,
+      "percent_covered_display": "92",
+      "missing_lines": 9,
+      "excluded_lines": 0,
+      "percent_statements_covered": 91.89189189189189,
+      "percent_statements_covered_display": "92"
+    },
+    "stocksense-ai/backend/services/market.py": {
+      "covered_lines": 151,
+      "num_statements": 174,
+      "percent_covered": 86.7816091954023,
+      "percent_covered_display": "87",
+      "missing_lines": 23,
+      "excluded_lines": 12,
+      "percent_statements_covered": 86.7816091954023,
+      "percent_statements_covered_display": "87"
+    },
+    "stocksense-ai/backend/services/news.py": {
+      "covered_lines": 126,
+      "num_statements": 137,
+      "percent_covered": 91.97080291970804,
+      "percent_covered_display": "92",
+      "missing_lines": 11,
+      "excluded_lines": 0,
+      "percent_statements_covered": 91.97080291970804,
+      "percent_statements_covered_display": "92"
+    },
+    "stocksense-ai/backend/services/symbols.py": {
+      "covered_lines": 10,
+      "num_statements": 10,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "stocksense-ai/backend/train_models.py": {
+      "covered_lines": 0,
+      "num_statements": 50,
+      "percent_covered": 0.0,
+      "percent_covered_display": "0",
+      "missing_lines": 50,
+      "excluded_lines": 0,
+      "percent_statements_covered": 0.0,
+      "percent_statements_covered_display": "0"
+    }
+  },
+  "tests_excluded": true,
+  "critical_module_gate_percent": 80
+}

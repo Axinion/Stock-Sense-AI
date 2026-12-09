@@ -210,13 +210,15 @@ def create_app():
                 )
             except (OSError, ValueError, KeyError):
                 continue
+        with app.state.jobs.lock:
+            job_states = dict(
+                Counter(j["status"] for j in app.state.jobs.jobs.values())
+            )
         return {
             "requests": dict(app.state.metrics),
             "market_cache": {"hits": market.cache.hits, "misses": market.cache.misses},
             "training_active": len(app.state.jobs.active),
-            "training_states": dict(
-                Counter(j["status"] for j in app.state.jobs.jobs.values())
-            ),
+            "training_states": job_states,
             "market_provider": dict(market.stats),
             "sentiment": dict(sentiment_stats),
             "prediction_cache": {

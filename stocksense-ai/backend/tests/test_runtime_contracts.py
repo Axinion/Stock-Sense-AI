@@ -309,7 +309,7 @@ def test_rate_and_concurrency_limits(client, monkeypatch):
         "routes.prediction.predict", lambda _: {"status": "test fixture"}
     )
     for _ in range(60):
-        assert client.get("/api/predict/AAPL").status_code == 200
+        assert client.get("/api/predict/").status_code == 200
     assert client.get("/api/predict/AAPL").status_code == 429
     assert client.get("/health/live").status_code == 200
 

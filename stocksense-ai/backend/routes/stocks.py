@@ -1,6 +1,7 @@
 import pandas as pd
 from fastapi import APIRouter, Query
 from models.features import indicators
+from schemas import Quote
 from services.market import market
 from services.symbols import Symbol
 
@@ -21,7 +22,7 @@ def get_ticker_info(ticker: Symbol):
     }
 
 
-@router.get("/quote/{ticker}")
+@router.get("/quote/{ticker}", response_model=Quote)
 def get_quote(ticker: Symbol):
     return market.quote(ticker)
 

@@ -1,3 +1,5 @@
+from schemas import CreatedTrade, Portfolio, Trade, TradeList
+
 """Local single-user journal. All mutations replay the complete ledger in one transaction."""
 
 import csv
@@ -90,7 +92,7 @@ def root():
     }
 
 
-@router.post("/trades")
+@router.post("/trades", response_model=CreatedTrade)
 def create_trade(body: TradeCreate):
     now = datetime.now(timezone.utc).isoformat()
     with transaction() as conn:
@@ -117,7 +119,7 @@ def create_trade(body: TradeCreate):
     return {"success": True, "trade": serialize(row)}
 
 
-@router.get("/trades")
+@router.get("/trades", response_model=TradeList)
 def list_trades(
     ticker: Symbol | None = None,
     action: Literal["BUY", "SELL"] | None = None,
@@ -206,7 +208,7 @@ def export():
     )
 
 
-@router.get("/trades/{trade_id}")
+@router.get("/trades/{trade_id}", response_model=Trade)
 def get_trade(trade_id: int):
     with transaction() as conn:
         row = conn.execute("SELECT * FROM trades WHERE id=?", (trade_id,)).fetchone()
@@ -215,7 +217,7 @@ def get_trade(trade_id: int):
     return serialize(row)
 
 
-@router.put("/trades/{trade_id}")
+@router.put("/trades/{trade_id}", response_model=Trade)
 def update_trade(trade_id: int, body: TradeUpdate):
     patch = body.model_dump(exclude_unset=True)
     if not patch or any(v is None for v in patch.values()):
@@ -265,7 +267,7 @@ def quote_or_none(ticker):
         return None
 
 
-@router.get("/portfolio")
+@router.get("/portfolio", response_model=Portfolio)
 def get_portfolio():
     with transaction() as conn:
         rows = ledger_rows(conn)

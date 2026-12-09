@@ -2,6 +2,7 @@ from config import settings
 from fastapi import APIRouter, HTTPException, Request
 from models.price_predictor import predict
 from models.registry import load
+from schemas import Prediction
 from services.jobs import QueueFull, train_child
 from services.symbols import Symbol
 
@@ -63,7 +64,7 @@ def cancel_training(job_id: str, request: Request):
         raise HTTPException(404, "Training job not found") from None
 
 
-@router.get("/{ticker}")
+@router.get("/{ticker}", response_model=Prediction)
 def get_prediction(ticker: Symbol):
     try:
         return predict(ticker)

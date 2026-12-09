@@ -6,6 +6,7 @@ from config import settings
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from schemas import ChatCompletion
 from services.chat import (
     choose_provider,
     context,
@@ -59,7 +60,7 @@ async def get_context(ticker: Symbol, request: Request):
         request.app.state.chat_slots.release()
 
 
-@router.post("/message")
+@router.post("/message", response_model=ChatCompletion)
 async def post_message(body: ChatRequest, request: Request):
     await acquire(request)
     try:

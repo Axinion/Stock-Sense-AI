@@ -383,3 +383,15 @@ def test_cancel_queued_and_running_jobs(tmp_path):
     manager.close()
     assert manager.jobs[one["id"]]["status"] == "cancelled"
     assert manager.jobs[two["id"]]["status"] == "cancelled"
+
+
+def test_nonfinite_optional_fundamentals_and_unsupported_exchange(monkeypatch):
+    monkeypatch.setattr(
+        market,
+        "profile",
+        lambda _: {"marketCap": float("nan"), "trailingPE": float("inf")},
+    )
+    q = market.quote("AAPL")
+    assert q["market_cap"] is None and q["pe_ratio"] is None
+    with pytest.raises(ValueError):
+        market.history("SHOP.TO")

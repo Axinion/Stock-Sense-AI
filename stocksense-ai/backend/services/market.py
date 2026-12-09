@@ -308,6 +308,14 @@ class Provider:
         if info.get("currency") not in {None, "USD"}:
             raise MarketUnavailable("Only USD valuation is supported")
         previous = float(d.Close.iloc[-2]) if len(d) > 1 else None
+
+        def optional_number(key):
+            try:
+                value = float(info[key])
+                return value if np.isfinite(value) else None
+            except (KeyError, ValueError, TypeError):
+                return None
+
         return {
             "symbol": symbol,
             "company_name": info.get("longName") or info.get("shortName") or symbol,
@@ -317,8 +325,8 @@ class Provider:
             "day_high": float(last.High),
             "day_low": float(last.Low),
             "volume": float(last.Volume),
-            "market_cap": info.get("marketCap"),
-            "pe_ratio": info.get("trailingPE"),
+            "market_cap": optional_number("marketCap"),
+            "pe_ratio": optional_number("trailingPE"),
             "fifty_two_week_high": float(d.High.max()),
             "fifty_two_week_low": float(d.Low.min()),
             "percent_change": (float(last.Close) / previous - 1) * 100

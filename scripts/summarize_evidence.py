@@ -165,7 +165,7 @@ lines += [
     "",
     "## Operations",
     "",
-    "[Offline benchmark](../stocksense-ai/evaluation/results/benchmark-final-v2.json) uses isolated temporary state and forbids network. Thirty measured requests per endpoint at concurrency four after three warmups. It excludes real socket/proxy/provider latency and makes no before/after improvement or SLA claim. See the runbook for remaining container/hosted-CI verification.",
+    "[Offline benchmark](../stocksense-ai/evaluation/results/benchmark-final-v3.json) uses isolated temporary state and forbids network. Twenty measured requests per endpoint at concurrency four after three warmups. It excludes real socket/proxy/provider latency and makes no before/after improvement or SLA claim. See the runbook for remaining container/hosted-CI verification.",
 ]
 # Derive date text accurately from the saved protocol rather than assuming the last bar.
 lines[2] = lines[2].replace(

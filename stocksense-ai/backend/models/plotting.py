@@ -1,12 +1,13 @@
 """Standalone research figures. Matplotlib is a development/evaluation dependency."""
 
 import os
+import tempfile
 from pathlib import Path
 
 
 def reliability_plot(metrics, symbol, simulated, destination):
     os.environ.setdefault(
-        "MPLCONFIGDIR", str(Path("/private/tmp/stocksense-matplotlib"))
+        "MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "stocksense-matplotlib")
     )
     import matplotlib
 

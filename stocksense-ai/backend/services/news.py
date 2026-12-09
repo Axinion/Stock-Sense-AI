@@ -79,9 +79,9 @@ def normalize_articles(raw_lists, symbol, count=20):
                 "title": title,
                 "description": str(raw.get("description") or "")[:600],
                 "url": url,
-                "source": source.get("name", "unknown")
+                "source": str(source.get("name") or "unknown")[:200]
                 if isinstance(source, dict)
-                else str(source),
+                else str(source)[:200],
                 "published_at": published(raw.get("publishedAt")),
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "ticker_relevance": relevance,

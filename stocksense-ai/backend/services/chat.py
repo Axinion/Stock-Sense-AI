@@ -101,6 +101,21 @@ async def context(symbol):
         pred,
         source="experimental model",
     )
+    for id, name, field, unit in [
+        ("PMODEL", "prediction_model_version", "model_version", "identifier"),
+        ("TARGET", "forecast_target_session", "target_session", "XNYS session"),
+        ("PTHRESH", "forecast_threshold", "threshold", "fraction"),
+        ("PCAL", "prediction_calibration", "calibration", "method"),
+        ("PBACC", "prediction_baseline_accuracy", "baseline_accuracy", "fraction"),
+    ]:
+        add(
+            id,
+            name,
+            (pred or {}).get(field),
+            unit,
+            pred,
+            source="experimental prediction metadata",
+        )
     # Quote is unadjusted and moving averages adjusted; do not directly compare incompatible price bases.
     result.update(
         price_vs_sma20=None,

@@ -13,7 +13,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from persistence.database import init_db
-from routes import ai_chat, health, journal, prediction, sentiment, stocks
+from routes import (
+    ai_chat,
+    health,
+    journal,
+    opportunities,
+    prediction,
+    sentiment,
+    stocks,
+)
 from runtime import mode_settings, operator_settings, request_settings, settings
 from services.jobs import TrainingJobs
 from services.market import MarketUnavailable, market
@@ -104,7 +112,9 @@ def create_app():
                     "RATE_LIMIT",
                     "Research/training request budget exceeded; retry next minute",
                 )
-        if request.url.path.startswith(("/api/stocks/", "/api/sentiment/")):
+        if request.url.path.startswith(
+            ("/api/stocks/", "/api/sentiment/", "/api/opportunities")
+        ):
             bucket = int(time.monotonic() // 60)
             if app.state.rate.get("market_bucket") != bucket:
                 app.state.rate["market_bucket"], app.state.rate["market_count"] = (
@@ -266,6 +276,7 @@ def create_app():
 
     for module, prefix in [
         (stocks, "stocks"),
+        (opportunities, "opportunities"),
         (sentiment, "sentiment"),
         (prediction, "predict"),
         (journal, "journal"),

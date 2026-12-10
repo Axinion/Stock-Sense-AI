@@ -17,6 +17,7 @@ from services.symbols import canonical_symbol
 
 ALIASES = {
     "AAPL": ["Apple"],
+    "MOD": ["Modexus", "Modine"],
     "TSLA": ["Tesla"],
     "NVDA": ["Nvidia"],
     "MSFT": ["Microsoft"],
@@ -56,7 +57,7 @@ def published(raw):
         return None
 
 
-def normalize_articles(raw_lists, symbol, count=20):
+def normalize_articles(raw_lists, symbol, count=20, company_name=None):
     seen_urls, seen_titles, out = set(), set(), []
     for raw in [a for group in raw_lists for a in group]:
         title = str(raw.get("title") or "")[:500]
@@ -68,7 +69,7 @@ def normalize_articles(raw_lists, symbol, count=20):
         if url:
             seen_urls.add(url)
         text = title + " " + str(raw.get("description") or "")[:600]
-        aliases = ALIASES.get(symbol, [])
+        aliases = ALIASES.get(symbol, [company_name] if company_name else [])
         relevant = any(
             re.search(r"\b" + re.escape(alias) + r"\b", text, re.I) for alias in aliases
         )
@@ -176,7 +177,7 @@ def score_batch(texts):
         ]
 
 
-def fetch_articles(symbol, count):
+def fetch_articles(symbol, count, company_name=None):
     symbol = canonical_symbol(symbol)
     if settings.demo:
         # Authored illustrative fixtures. Fixed scores are not FinBERT evaluations.
@@ -217,7 +218,16 @@ def fetch_articles(symbol, count):
     key = os.getenv(key_name, "").strip()
     if not key:
         return []
-    query = " OR ".join(f'"{alias}"' for alias in ALIASES.get(symbol, [symbol]))
+    if company_name:
+        company_name = re.split(
+            r"[,()]|\b(?:Inc|Corp|Corporation|Ltd|Limited|Class)\b",
+            company_name,
+            maxsplit=1,
+            flags=re.I,
+        )[0].strip()
+        company_name = " ".join(company_name.replace('"', "").split()[:5])[:100]
+    aliases = ALIASES.get(symbol, [company_name or symbol])
+    query = " OR ".join(f'"{alias}"' for alias in aliases)
     try:
         with httpx.Client(timeout=settings.provider_timeout) as client:
             if provider == "freenewsapi":
@@ -227,7 +237,7 @@ def fetch_articles(symbol, count):
                     "https://api.freenewsapi.io/v1/news",
                     headers={"x-api-key": key},
                     params={
-                        "in_title": ALIASES.get(symbol, [symbol])[0],
+                        "in_title": aliases[0],
                         "language": "en",
                         "order_by": "recent",
                     },
@@ -255,7 +265,7 @@ def fetch_articles(symbol, count):
                 )
                 response.raise_for_status()
                 raw = response.json().get("articles", [])
-            articles = normalize_articles([raw], symbol, count)
+            articles = normalize_articles([raw], symbol, count, company_name)
     except Exception:
         raise RuntimeError("News provider unavailable") from None
     relevant = [a for a in articles if a["ticker_relevance"] == "matched_entity_alias"]

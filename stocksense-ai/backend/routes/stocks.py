@@ -1,3 +1,5 @@
+from typing import Literal
+
 import pandas as pd
 from fastapi import APIRouter, Query
 from models.features import indicators
@@ -66,3 +68,21 @@ def get_indicators(ticker: Symbol, period: str = Query("6mo")):
         "as_of": d.index[-1].date().isoformat(),
         **d.attrs,
     }
+
+
+@router.get("/movers")
+def movers(
+    session: Literal["premarket", "regular"] = "premarket",
+    min_price: float = Query(1, ge=0.01, le=10000),
+    min_volume: int = Query(10000, ge=0, le=1000000000),
+):
+    from services.movers import get_movers
+
+    return get_movers(session, min_price, min_volume)
+
+
+@router.get("/movers/{ticker}/news")
+def mover_news(ticker: Symbol, name: str = Query("", max_length=160)):
+    from services.movers import company_news
+
+    return company_news(ticker, name)

@@ -1,6 +1,6 @@
-import { XMarkIcon } from '@heroicons/react/24/outline'
+import { XMarkIcon, MagnifyingGlassIcon, Cog6ToothIcon } from '@heroicons/react/24/outline'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAIStatus } from '../../hooks/useAIStatus'
 import { useResolvedTicker } from '../../hooks/useResolvedTicker'
 import { useSettingsStore } from '../../store/useSettingsStore'
@@ -155,11 +155,13 @@ export function TopBar() {
         ? 'bg-yellow-400'
         : 'bg-danger'
 
-  const placeholder = focused ? 'Type a ticker and press Enter' : 'Search ticker... ( / )'
+  const placeholder = focused ? 'Ticker, then Enter' : 'Search a ticker…'
 
   return (
-    <header className="fixed left-16 right-0 top-0 z-20 flex h-14 items-center justify-between border-b border-navy-border bg-navy-card/90 px-6 backdrop-blur-md">
-      <div ref={wrapRef} className="relative flex min-w-0 flex-1 items-center gap-6">
+    <header className="app-topbar">
+      <div className="topbar-page"><span className="text-[10px] uppercase tracking-[.16em] text-muted">Workspace</span><span className="mt-0.5 block text-sm font-semibold text-white">{{ '/':'Overview', '/movers':'Market movers', '/opportunities':'News opportunities', '/chart':'Charts & research', '/watchlist':'Watchlist', '/journal':'Trade journal', '/chat':'AI research', '/settings':'Settings' }[location.pathname] || 'Research'}</span></div>
+      <div ref={wrapRef} className="topbar-search relative flex min-w-0 items-center">
+        <MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted" aria-hidden />
         <input
           ref={inputRef}
           type="text"
@@ -180,12 +182,13 @@ export function TopBar() {
             }, 0)
           }}
           placeholder={placeholder}
-          className="h-9 w-[280px] max-w-full rounded-md border border-navy-border bg-navy px-3 text-sm text-white placeholder:text-muted outline-none transition-all focus:border-teal focus:shadow-[0_0_0_2px_rgba(0,180,216,0.4),0_8px_20px_rgba(0,180,216,0.18)] focus:ring-0"
+          className="h-11 w-full rounded-xl border border-navy-border bg-white/[.025] pl-10 pr-9 text-sm text-white placeholder:text-muted outline-none transition focus:border-teal/60 focus:ring-2 focus:ring-teal/10"
           aria-label="Search ticker"
         />
+        <kbd className="pointer-events-none absolute right-3 rounded border border-navy-border px-1.5 text-[11px] text-muted">/</kbd>
         {showRecent ? (
           <div
-            className="absolute left-0 top-[calc(100%+4px)] z-[60] w-[280px] overflow-hidden rounded-lg border border-[#21262D] bg-[#161B22] shadow-xl"
+            className="absolute left-0 top-[calc(100%+8px)] z-[60] w-full overflow-hidden rounded-lg border border-[#21262D] bg-[#161B22] shadow-xl"
             role="listbox"
             aria-label="Recent searches"
           >
@@ -230,7 +233,7 @@ export function TopBar() {
       </div>
 
       {location.pathname === '/chart' && hasSelectedStock ? (
-        <div className="flex max-w-[min(100%,11rem)] shrink-0 items-center gap-2 rounded-full border border-teal/60 bg-gradient-to-r from-navy to-[#14202a] px-3 py-1 sm:max-w-none">
+        <div className="hidden max-w-[min(100%,11rem)] shrink-0 xl:flex items-center gap-2 rounded-full border border-teal/60 bg-gradient-to-r from-navy to-[#14202a] px-3 py-1 sm:max-w-none">
           <span className="text-xs text-muted">Viewing:</span>
           <span className="font-mono text-sm font-semibold text-teal">{resolvedTicker}</span>
           <button
@@ -249,7 +252,7 @@ export function TopBar() {
         </div>
       ) : null}
 
-      <div className="flex items-center gap-6">
+      <div className="topbar-status flex items-center gap-3">
         <span className="flex items-center gap-1.5" title={aiTooltip(ai)}>
           <span
             className={`h-2 w-2 rounded-full ${
@@ -265,13 +268,14 @@ export function TopBar() {
           />
           <span className="sr-only">{aiTooltip(ai)}</span>
         </span>
-        <time className="rounded-full border border-navy-border bg-navy px-3 py-1.5 font-mono text-sm text-muted" dateTime={now.toISOString()}>
+        <time className="hidden text-xs text-muted xl:block" dateTime={now.toISOString()}>
           {formatNyClock(now)} ET
         </time>
-        <div className="flex items-center gap-2 rounded-full border border-navy-border bg-navy px-3 py-1.5">
+        <div className="hidden items-center gap-2 rounded-full border border-navy-border bg-white/[.02] px-3 py-1.5 2xl:flex">
           <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden />
           <span className="text-xs font-medium text-white">{market.label}</span>
         </div>
+        <Link to="/settings" aria-label="Settings" title="Settings" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-navy-border text-muted hover:border-teal/40 hover:text-teal"><Cog6ToothIcon className="h-5 w-5" /></Link>
       </div>
     </header>
   )

@@ -5,20 +5,20 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: '#0D1117',
-          card: '#161B22',
-          border: '#21262D',
+          DEFAULT: '#0A1018',
+          card: '#111B27',
+          border: '#233141',
         },
         teal: {
-          DEFAULT: '#00B4D8',
-          light: '#48CAE4',
+          DEFAULT: '#68E0BD',
+          light: '#9BEED5',
         },
         accent: {
           blue: '#0F3460',
         },
-        success: '#48BB78',
-        danger: '#FC8181',
-        muted: '#8B949E',
+        success: '#68E0BD',
+        danger: '#FF8D9A',
+        muted: '#96A6B9',
       },
       fontFamily: {
         sans: [

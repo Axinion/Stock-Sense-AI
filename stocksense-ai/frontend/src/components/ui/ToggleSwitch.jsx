@@ -18,7 +18,7 @@ export default function ToggleSwitch({ checked, onChange, label, hint }) {
       </span>
       <span
         className="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full"
-        style={{ backgroundColor: checked ? '#00B4D8' : '#21262D' }}
+        style={{ backgroundColor: checked ? '#68E0BD' : '#21262D' }}
       >
         <M.span
           className="absolute top-0.5 left-0.5 inline-block h-5 w-5 rounded-full bg-white shadow"

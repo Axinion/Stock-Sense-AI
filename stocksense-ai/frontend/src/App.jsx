@@ -1,12 +1,11 @@
-import { AnimatePresence, MotionConfig } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { ChatDrawer } from './components/layout/ChatDrawer'
 import { Sidebar } from './components/layout/Sidebar'
 import { TopBar } from './components/layout/TopBar'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 import KeyboardHelp from './components/ui/KeyboardHelp'
-import PageTransition from './components/ui/PageTransition'
 import ToastContainer from './components/ui/ToastContainer'
 import { useRuntimeConfig } from './hooks/useRuntimeConfig'
 import { useAIStatus } from './hooks/useAIStatus'
@@ -14,12 +13,14 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useSettingsStore } from './store/useSettingsStore'
 import { useStockStore } from './store/useStockStore'
 import { useToastStore } from './store/useToastStore'
-import ChartPage from './pages/ChartPage'
-import Chat from './pages/Chat'
-import Dashboard from './pages/Dashboard'
-import JournalPage from './pages/JournalPage'
-import SettingsPage from './pages/SettingsPage'
-import WatchlistPage from './pages/WatchlistPage'
+const ChartPage = lazy(() => import('./pages/ChartPage'))
+const MoversPage = lazy(() => import('./pages/MoversPage'))
+const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'))
+const Chat = lazy(() => import('./pages/Chat'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const JournalPage = lazy(() => import('./pages/JournalPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const WatchlistPage = lazy(() => import('./pages/WatchlistPage'))
 
 function SettingsEffects() {
   const [hydrated, setHydrated] = useState(() => useSettingsStore.persist.hasHydrated())
@@ -65,17 +66,13 @@ function AppInit() {
   return null
 }
 
-function AnimatedOutlet() {
-  const location = useLocation()
-  return (
-    <AnimatePresence mode="wait">
-      <PageTransition key={location.pathname}>
-        <ErrorBoundary>
-          <Outlet />
-        </ErrorBoundary>
-      </PageTransition>
-    </AnimatePresence>
-  )
+function WorkspaceOutlet() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.getElementById('main-content')?.focus({ preventScroll:true })
+  }, [pathname])
+  return <ErrorBoundary><Suspense fallback={<div role="status" className="page-shell text-sm text-muted">Opening workspace…</div>}><Outlet /></Suspense></ErrorBoundary>
 }
 
 function AppLayout() {
@@ -94,17 +91,18 @@ function AppLayout() {
           style={{ animationDelay: '2.2s' }}
         />
       </div>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <SettingsEffects />
       <AppInit />
       <ErrorBoundary>
         <Sidebar />
       </ErrorBoundary>
-      <div className="relative z-10 ml-16 flex min-h-screen flex-col">
+      <div className="app-shell relative z-10 flex min-h-screen flex-col">
         <ErrorBoundary>
           <TopBar />
         </ErrorBoundary>
-        <main className="relative w-full flex-1 overflow-y-auto pt-14">
-          <div role="status" className="border-b border-teal/30 bg-navy-card px-4 py-2 text-xs text-teal">{!config ? 'Checking data mode…' : config.demo ? 'SIMULATED DEMO — all prices, articles, predictions and chat are synthetic. Journal entries are local practice records.' : 'Research only — delayed completed-bar snapshots, experimental models; not financial advice.'}</div>
+        <main id="main-content" tabIndex={-1} className="app-main relative w-full flex-1">
+          <div role="status" className="mode-notice">{!config ? 'Checking data mode…' : config.demo ? 'SIMULATED DEMO — all prices, articles, predictions and chat are synthetic. Journal entries are local practice records.' : 'Research only — delayed completed-bar snapshots, experimental models; not financial advice.'}</div>
           <Outlet />
         </main>
         <ChatDrawer />
@@ -118,9 +116,11 @@ function AppRoutes() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route element={<AnimatedOutlet />}>
+        <Route element={<WorkspaceOutlet />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/chart" element={<ChartPage />} />
+          <Route path="/movers" element={<MoversPage />} />
+          <Route path="/opportunities" element={<OpportunitiesPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/chat" element={<Chat />} />

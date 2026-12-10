@@ -184,12 +184,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold text-white">⚙️ Settings</h1>
-      <p className="mt-1 text-sm text-muted">Changes apply immediately.</p>
+    <div className="page-shell">
+      <p className="page-eyebrow mb-2">Make it your workspace</p>
+      <h1 className="page-title">Settings</h1>
+      <p className="mt-2 text-sm text-muted">Data sources, AI preferences, and the way you work.</p>
+      <nav aria-label="Settings sections" className="mt-6 flex flex-wrap gap-2">{[['market-data','Market data'],['charts','Charts'],['ai-assistant','AI assistant'],['appearance','Appearance'],['data-storage','Data & storage']].map(([id,label]) => <a key={id} href={`#${id}`} className="rounded-lg border border-navy-border bg-navy-card px-3 py-2 text-xs text-muted hover:border-teal/40 hover:text-teal">{label}</a>)}</nav>
 
-      <div className="mt-10 max-w-3xl space-y-12">
-        <section>
+      <div className="settings-sections mt-6 max-w-5xl space-y-6">
+        <section id="market-data">
           <SectionTitle>Market Data</SectionTitle>
           {config ? (
             <div className="mb-6 rounded-lg border border-navy-border bg-navy-card p-4">
@@ -254,7 +256,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section>
+        <section id="charts">
           <SectionTitle>Charts</SectionTitle>
           <p className="mb-3 text-xs text-muted">Default chart type on the Chart page</p>
           <div className="flex flex-wrap gap-2">
@@ -281,7 +283,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section>
+        <section id="ai-assistant">
           <SectionTitle>AI Assistant</SectionTitle>
           <div className="space-y-6">
             <div>
@@ -341,7 +343,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section>
+        <section id="appearance">
           <SectionTitle>Appearance</SectionTitle>
           <div className="space-y-4">
             <ToggleSwitch
@@ -365,7 +367,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section>
+        <section id="data-storage">
           <SectionTitle>Data &amp; Storage</SectionTitle>
           <div className="space-y-8">
             <div>
@@ -475,7 +477,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section>
+        <section id="about">
           <SectionTitle>About</SectionTitle>
           <div className="space-y-2 text-sm text-muted">
             <p className="text-white">StockSense AI v1.0.0</p>

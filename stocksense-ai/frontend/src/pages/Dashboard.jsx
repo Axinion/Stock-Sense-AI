@@ -1,426 +1,61 @@
-import axios from '../api/client'
-import { motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import EmptyState from '../components/ui/EmptyState'
+import { ArrowRightIcon, ArrowTrendingUpIcon, BookOpenIcon, PresentationChartLineIcon, StarIcon } from '@heroicons/react/24/outline'
+import api from '../api/client'
 import Skeleton from '../components/ui/Skeleton'
-import SkeletonCard from '../components/ui/SkeletonCard'
 import { useResolvedTicker } from '../hooks/useResolvedTicker'
 import { useSentiment } from '../hooks/useSentiment'
 import { useStockData } from '../hooks/useStockData'
 import { useWatchlist } from '../hooks/useWatchlist'
 import { useStockStore } from '../store/useStockStore'
+import { safeUrl } from '../utils/url'
 
-const MotionSection = motion.section
-
-const stagger = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-}
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
-}
-
-const INDICES = [
-  { symbol: '^GSPC', name: 'S&P 500' },
-  { symbol: '^IXIC', name: 'NASDAQ' },
-  { symbol: '^DJI', name: 'Dow Jones' },
-]
-
-function MiniWatchlistCard({ ticker, price, change_pct, direction }) {
-  const navigate = useNavigate()
-  const setActiveTicker = useStockStore((s) => s.setActiveTicker)
-  const setHasSelectedStock = useStockStore((s) => s.setHasSelectedStock)
-
-  const pct =
-    change_pct != null && Number.isFinite(Number(change_pct))
-      ? Number(change_pct)
-      : null
-  const pctStr = pct == null ? '—' : `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`
-
-  const dirCls =
-    direction === 'up' ? 'text-success' : direction === 'down' ? 'text-danger' : 'text-white'
-
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setActiveTicker(ticker)
-        setHasSelectedStock(true)
-        navigate('/chart')
-      }}
-      className="interactive-card glass-card flex h-20 w-[160px] shrink-0 flex-col justify-between rounded-lg border border-navy-border p-2 text-left"
-    >
-      <span className="font-mono text-sm font-bold text-white">{ticker}</span>
-      <span className={`font-mono text-base font-semibold ${dirCls}`}>
-        {price != null && Number.isFinite(Number(price))
-          ? Number(price).toLocaleString(undefined, { maximumFractionDigits: 2 })
-          : '—'}
-      </span>
-      <span
-        className={`w-fit rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-          direction === 'up'
-            ? 'bg-success/20 text-success'
-            : direction === 'down'
-              ? 'bg-danger/20 text-danger'
-              : 'bg-navy-border text-muted'
-        }`}
-      >
-        {pctStr}
-      </span>
-    </button>
-  )
-}
-
-function SentimentBadge({ label }) {
-  const l = String(label || 'Unavailable')
-  const cls =
-    l === 'Positive'
-      ? 'bg-success/20 text-success'
-      : l === 'Negative'
-        ? 'bg-danger/20 text-danger'
-        : 'bg-navy-border text-muted'
-  return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${cls}`}>{l}</span>
-}
+const indices = [{symbol:'^GSPC',name:'S&P 500'}, {symbol:'^IXIC',name:'Nasdaq Composite'}, {symbol:'^DJI',name:'Dow Jones'}]
+const money = (value) => value == null ? '—' : Number(value).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const percent = (value) => value == null ? 'Unavailable' : `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(2)}%`
+const tone = (value) => value == null ? 'text-muted' : Number(value) >= 0 ? 'text-success' : 'text-danger'
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const activeTicker = useResolvedTicker()
-  const hasSelectedStock = useStockStore((s) => s.hasSelectedStock)
-
-  const { quote, loading: quoteLoading } = useStockData(activeTicker, {
-    historyPeriod: '3mo',
-    historyInterval: '1d',
-    indicatorPeriod: '6mo',
-  })
-
-  const { prices, loading: wlLoading } = useWatchlist()
-
-  const { sentimentData, loading: sentLoading, error: sentError } = useSentiment(
-    activeTicker,
-    hasSelectedStock,
-  )
-
-  const [indexQuotes, setIndexQuotes] = useState([])
-  const [indexLoading, setIndexLoading] = useState(true)
-
+  const ticker = useResolvedTicker()
+  const selected = useStockStore((s) => s.hasSelectedStock)
+  const { quote, loading, error } = useStockData(ticker,{historyPeriod:'3mo',historyInterval:'1d',indicatorPeriod:'6mo'})
+  const { prices, loading:watchLoading } = useWatchlist()
+  const { sentimentData, loading:newsLoading } = useSentiment(ticker,selected)
+  const [indexQuotes,setIndexQuotes] = useState(null)
   useEffect(() => {
-    let cancelled = false
-    const run = async () => {
-      setIndexLoading(true)
-      try {
-        const results = await Promise.all(
-          INDICES.map(async (idx) => {
-            try {
-              const { data } = await axios.get(
-                `/api/stocks/quote/${encodeURIComponent(idx.symbol)}`,
-              )
-              return { ...idx, data }
-            } catch {
-              return { ...idx, data: null }
-            }
-          }),
-        )
-        if (!cancelled) setIndexQuotes(results)
-      } finally {
-        if (!cancelled) setIndexLoading(false)
-      }
-    }
-    run()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const newsPreview = useMemo(() => {
-    const arts = sentimentData?.articles
-    if (!Array.isArray(arts)) return []
-    return arts.slice(0, 3)
-  }, [sentimentData])
-
-  const pill = (label, val) => (
-    <div className="rounded-lg border border-navy-border bg-navy px-3 py-2 text-center">
-      <div className="text-[10px] uppercase tracking-wide text-muted">{label}</div>
-      <div className="font-mono text-sm text-white">{val}</div>
+    const controller = new AbortController()
+    let current = true
+    Promise.all(indices.map(async (index) => {
+      try { const {data} = await api.get(`/api/stocks/quote/${encodeURIComponent(index.symbol)}`,{signal:controller.signal}); return {...index,data} }
+      catch { return {...index,data:null} }
+    })).then((rows) => { if(current) setIndexQuotes(rows) })
+    return () => { current=false; controller.abort() }
+  },[])
+  const openTicker = (symbol) => {
+    useStockStore.getState().setActiveTicker(symbol)
+    useStockStore.getState().setHasSelectedStock(true)
+    navigate('/chart')
+  }
+  return <div className="page-shell space-y-7">
+    <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="page-eyebrow mb-2">Your research, connected</p><h1 className="page-title">Market overview</h1><p className="mt-2 text-sm text-muted">A focused place to discover, research, and keep track.</p></div><Link to="/watchlist" className="action-secondary"><StarIcon className="h-4 w-4" />Your watchlist</Link></div>
+    <div className="grid gap-3 sm:grid-cols-3" aria-label="Market pulse">
+      {(indexQuotes || indices).map((row) => <div key={row.symbol} className="surface flex items-center justify-between gap-3 px-5 py-4"><div><p className="text-xs text-muted">{row.name}</p>{indexQuotes ? <p className="metric-value mt-1 text-white">{money(row.data?.current_price)}</p> : <Skeleton className="mt-2" width={120} height={28} />}<p className="mt-1 text-[10px] text-muted">{row.data?.as_of ? `Completed close · ${row.data.as_of}` : 'Completed daily snapshot'}</p></div><span className={`rounded-lg border border-current/10 bg-white/[.025] px-2 py-1 font-mono text-xs ${tone(row.data?.percent_change)}`}>{percent(row.data?.percent_change)}</span></div>)}
     </div>
-  )
-
-  return (
-    <div className="relative min-h-full overflow-hidden bg-navy p-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="ambient-orb absolute left-8 top-16 h-52 w-52 rounded-full bg-sky-400/16" />
-        <div
-          className="ambient-orb absolute right-20 bottom-12 h-44 w-44 rounded-full bg-cyan-300/14"
-          style={{ animationDelay: '1.6s' }}
-        />
-      </div>
-      <motion.div
-        className="relative z-10 mx-auto max-w-6xl space-y-8"
-        variants={stagger}
-        initial="hidden"
-        animate="show"
-      >
-        <MotionSection variants={fadeUp}>
-          {!hasSelectedStock ? (
-            <div className="glass-card interactive-card rounded-xl border border-navy-border p-10 text-center">
-              <h1 className="text-2xl font-semibold text-white">
-                Welcome to StockSense AI 📈
-              </h1>
-              <p className="mx-auto mt-3 max-w-lg text-muted">
-                Use the search bar above to look up a ticker, or open your watchlist to jump
-                into charts and sentiment.
-              </p>
-            </div>
-          ) : quoteLoading && !quote ? (
-            <div className="glass-card rounded-xl border border-navy-border border-l-4 border-l-teal p-6">
-              <SkeletonCard type="stock-header" />
-              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} height={52} rounded="lg" />
-                ))}
-              </div>
-              <Skeleton className="mt-6" width={180} height={40} rounded="lg" />
-            </div>
-          ) : (
-            <div className="glass-card interactive-card rounded-xl border border-navy-border border-l-4 border-l-teal p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="font-mono text-2xl font-bold text-white">{activeTicker}</div>
-                  <div className="mt-1 text-sm text-muted">
-                    {quote?.company_name || '—'}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-mono text-3xl font-semibold text-teal">
-                    {quote?.current_price != null
-                      ? Number(quote.current_price).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })
-                      : '—'}
-                  </div>
-                  {quote?.percent_change != null ? (
-                    <div
-                      className={
-                        Number(quote.percent_change) >= 0 ? 'text-success' : 'text-danger'
-                      }
-                    >
-                      {Number(quote.percent_change) >= 0 ? '+' : ''}
-                      {Number(quote.percent_change).toFixed(2)}%
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {pill(
-                  'Day High',
-                  quote?.day_high != null ? Number(quote.day_high).toFixed(2) : '—',
-                )}
-                {pill(
-                  'Day Low',
-                  quote?.day_low != null ? Number(quote.day_low).toFixed(2) : '—',
-                )}
-                {pill(
-                  'Volume',
-                  quote?.volume != null
-                    ? Number(quote.volume).toLocaleString(undefined, {
-                        maximumFractionDigits: 0,
-                      })
-                    : '—',
-                )}
-                {pill(
-                  'P/E Ratio',
-                  quote?.pe_ratio != null ? Number(quote.pe_ratio).toFixed(2) : '—',
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/chart')}
-                className="interactive-button mt-6 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-navy hover:bg-teal-light"
-              >
-                View Full Analysis →
-              </button>
-            </div>
-          )}
-        </MotionSection>
-
-        <MotionSection variants={fadeUp}>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">⭐ Watchlist</h2>
-            <Link to="/watchlist" className="text-sm text-teal hover:text-teal-light">
-              Manage →
-            </Link>
-          </div>
-          {wlLoading ? (
-            <div className="scrollbar-none flex gap-3 overflow-x-auto pb-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <SkeletonCard key={i} type="watchlist-mini" />
-              ))}
-            </div>
-          ) : prices.length === 0 ? (
-            <EmptyState
-              icon="⭐"
-              title="Watchlist empty"
-              subtitle="Add tickers from the watchlist page to track them here."
-              actionLabel="Open watchlist"
-              onAction={() => navigate('/watchlist')}
-              className="py-6"
-            />
-          ) : (
-            <div className="scrollbar-none flex gap-3 overflow-x-auto pb-2">
-              {prices.map((p) => (
-                <MiniWatchlistCard
-                  key={p.ticker}
-                  ticker={p.ticker}
-                  price={p.price}
-                  change_pct={p.change_pct}
-                  direction={p.direction || 'flat'}
-                />
-              ))}
-            </div>
-          )}
-        </MotionSection>
-
-        <MotionSection variants={fadeUp}>
-          <h2 className="mb-3 text-lg font-semibold text-white">Market pulse</h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {indexLoading
-              ? [0, 1, 2].map((i) => (
-                  <div key={i} className="h-28 rounded-xl border border-navy-border bg-navy-card p-4">
-                    <Skeleton width="45%" height={14} rounded="md" />
-                    <Skeleton className="mt-2" width="60%" height={24} rounded="md" />
-                    <Skeleton className="mt-2" width="35%" height={16} rounded="md" />
-                  </div>
-                ))
-              : indexQuotes.map((row) => {
-                  const q = row.data
-                  const pct = q?.percent_change != null ? Number(q.percent_change) : null
-                  const up = pct != null && pct > 0
-                  const down = pct != null && pct < 0
-                  return (
-                    <div
-                      key={row.symbol}
-                      className="rounded-xl border border-navy-border bg-navy-card p-4"
-                    >
-                      <div className="text-sm text-muted">{row.name}</div>
-                      <div className="mt-1 font-mono text-xl text-white">
-                        {q?.current_price != null
-                          ? Number(q.current_price).toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })
-                          : '—'}
-                      </div>
-                      {pct != null ? (
-                        <div className={up ? 'text-success' : down ? 'text-danger' : 'text-muted'}>
-                          {pct >= 0 ? '+' : ''}
-                          {pct.toFixed(2)}%
-                        </div>
-                      ) : null}
-                    </div>
-                  )
-                })}
-          </div>
-        </MotionSection>
-
-        {hasSelectedStock ? (
-          <MotionSection variants={fadeUp}>
-            <h2 className="mb-3 text-lg font-semibold text-white">Quick insight</h2>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-navy-border bg-navy-card p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-sm font-medium text-muted">Sentiment</span>
-                  <Link to="/chart" className="text-xs text-teal hover:text-teal-light">
-                    Full Sentiment →
-                  </Link>
-                </div>
-                {sentLoading ? (
-                  <div className="space-y-3">
-                    <Skeleton width={88} height={24} rounded="full" />
-                    <Skeleton width="100%" height={20} rounded="md" />
-                    <div className="flex flex-wrap gap-3">
-                      <Skeleton width={72} height={14} rounded="md" />
-                      <Skeleton width={72} height={14} rounded="md" />
-                      <Skeleton width={72} height={14} rounded="md" />
-                    </div>
-                  </div>
-                ) : sentError ? (
-                  <p className="text-sm text-danger">{sentError}</p>
-                ) : sentimentData ? (
-                  <div className="space-y-3">
-                    <SentimentBadge label={sentimentData.overall_label} />
-                    <div className="font-mono text-sm text-white">
-                      Score:{' '}
-                      <span className="text-teal">
-                        {sentimentData.weighted_score != null
-                          ? `${Number(sentimentData.weighted_score) >= 0 ? '+' : ''}${Number(sentimentData.weighted_score).toFixed(2)}`
-                          : '—'}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-3 text-xs">
-                      <span className="text-success">
-                        Bullish {(Number(sentimentData.bullish_pct) || 0).toFixed(0)}%
-                      </span>
-                      <span className="text-muted">
-                        Neutral {(Number(sentimentData.neutral_pct) || 0).toFixed(0)}%
-                      </span>
-                      <span className="text-danger">
-                        Bearish {(Number(sentimentData.bearish_pct) || 0).toFixed(0)}%
-                      </span>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="rounded-xl border border-navy-border bg-navy-card p-5">
-                <div className="mb-3 text-sm font-medium text-muted">Latest headlines</div>
-                {sentLoading ? (
-                  <div className="space-y-3">
-                    <Skeleton width="100%" height={16} rounded="md" />
-                    <Skeleton width="95%" height={16} rounded="md" />
-                    <Skeleton width="88%" height={16} rounded="md" />
-                  </div>
-                ) : newsPreview.length === 0 ? (
-                  <p className="text-sm text-muted">No headlines yet</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {newsPreview.map((a, i) => (
-                      <li key={a.url || i}>
-                        <a
-                          href={a.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group block"
-                        >
-                          <span className="line-clamp-2 text-sm font-medium text-white group-hover:text-teal">
-                            {a.title}
-                          </span>
-                          <span className="mt-1 inline-block">
-                            <SentimentBadge
-                              label={
-                                a.sentiment?.label === 'bullish'
-                                  ? 'Bullish'
-                                  : a.sentiment?.label === 'bearish'
-                                    ? 'Bearish'
-                                    : 'Neutral'
-                              }
-                            />
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </MotionSection>
-        ) : null}
-      </motion.div>
+    <section className="overview-hero flex flex-wrap items-center justify-between gap-6" aria-label="Discover news opportunities">
+      <div className="max-w-lg"><span className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/[.07] px-2.5 py-1 text-[10px] font-medium text-teal"><span className="h-1.5 w-1.5 rounded-full bg-teal" />DISCOVERY DESK</span><h2 className="text-[28px] font-medium leading-tight tracking-tight text-white sm:text-[34px]">Find the move.<br /><span className="text-teal">Understand the context.</span></h2><p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">Discover recent company catalysts, compare bullish and bearish evidence, and investigate what the market may already have priced in.</p></div>
+      <div className="flex flex-col gap-3"><Link to="/opportunities" className="action-primary">Explore news opportunities<ArrowRightIcon className="h-4 w-4" /></Link><p className="max-w-[210px] text-center text-[10px] leading-relaxed text-muted">Separate pre-market & regular sessions.<br />Provider coverage and timestamps included.</p></div>
+    </section>
+    <div className="grid gap-3 md:grid-cols-3">{[{to:'/chart',icon:PresentationChartLineIcon,title:'Research a company',description:'Charts, indicators & news'}, {to:'/movers',icon:ArrowTrendingUpIcon,title:'See what’s moving',description:'Top gainers & losers'}, {to:'/journal',icon:BookOpenIcon,title:'Review your decisions',description:'Your practice trade journal'}].map(({to,icon:Icon,title,description}) => <Link key={to} to={to} className="quick-link"><span className="quick-link-icon"><Icon className="h-5 w-5" /></span><span className="min-w-0"><span className="block text-[13px] font-medium text-white">{title}</span><span className="mt-1 block text-[11px] text-muted">{description}</span></span><ArrowRightIcon className="ml-auto h-4 w-4 shrink-0 text-muted" /></Link>)}</div>
+    <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr]">
+      <section className="surface p-5 sm:p-6" aria-label="Watchlist overview"><div className="mb-5 flex items-center justify-between"><h2 className="section-label">Your watchlist</h2><Link className="text-xs text-teal hover:underline" to="/watchlist">Manage →</Link></div>
+        {watchLoading ? <Skeleton height={160} /> : !prices.length ? <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-navy-border p-6 text-center"><StarIcon className="mb-3 h-7 w-7 text-muted" /><p className="text-sm font-medium text-white">Make this workspace yours</p><p className="mb-4 mt-1 text-xs text-muted">Save a few companies to keep them in view.</p><Link to="/watchlist" className="action-secondary">Build your watchlist</Link></div> : <div className="divide-y divide-navy-border">{prices.slice(0,6).map((row) => <button key={row.ticker} onClick={() => openTicker(row.ticker)} className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-3 text-left hover:bg-white/[.025]"><span className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/[.04] text-[10px] font-semibold text-muted">{row.ticker.slice(0,2)}</span><span className="font-mono text-sm font-semibold text-white">{row.ticker}</span></span><span className="text-right"><span className="block font-mono text-sm text-white">{money(row.price)}</span><span className={`mt-1 block font-mono text-[11px] ${tone(row.change_pct)}`}>{percent(row.change_pct)}</span></span></button>)}</div>}
+      </section>
+      <section className="surface p-5 sm:p-6" aria-label="Company snapshot"><div className="mb-5 flex items-center justify-between"><h2 className="section-label">Company snapshot</h2><span className="text-[10px] text-muted">Completed daily close</span></div>
+        {selected ? loading && !quote ? <Skeleton height={150} /> : <><div className="flex items-start justify-between gap-4"><div><span className="font-mono text-xl font-semibold text-white">{ticker}</span><p className="mt-1 text-xs text-muted">{quote?.company_name || 'Quote unavailable'}</p></div><div className="text-right"><p className="metric-value text-white">{quote ? `$${money(quote.current_price)}` : '—'}</p><p className={`mt-1 font-mono text-xs ${tone(quote?.percent_change)}`}>{percent(quote?.percent_change)}</p></div></div>{error && <p className="mt-3 text-xs text-danger">{error}</p>}<div className="my-6 grid grid-cols-3 gap-3 border-y border-navy-border py-4">{[['High',money(quote?.day_high)],['Low',money(quote?.day_low)],['Volume',quote?.volume == null ? '—' : Number(quote.volume).toLocaleString()]].map(([label,value]) => <div key={label}><p className="text-[10px] text-muted">{label}</p><p className="mt-1 font-mono text-xs text-white">{value}</p></div>)}</div><button className="action-secondary w-full" onClick={() => openTicker(ticker)}>Open company research<ArrowRightIcon className="h-4 w-4" /></button></> : <div className="flex min-h-44 flex-col justify-center"><p className="text-lg font-medium tracking-tight text-white">Start with a company.</p><p className="mb-5 mt-2 text-xs leading-relaxed text-muted">Use the search above, or choose a ticker to open its charts and research.</p><div className="flex flex-wrap gap-2">{['AAPL','NVDA','MSFT','TSLA'].map((symbol) => <button key={symbol} className="rounded-lg border border-navy-border px-3 py-2 font-mono text-xs text-teal hover:border-teal/50" onClick={() => openTicker(symbol)}>{symbol}</button>)}</div></div>}
+      </section>
     </div>
-  )
+    {selected && <section className="surface p-5 sm:p-6" aria-label="Company headlines"><div className="mb-5 flex items-center justify-between"><div><h2 className="section-label">In the news <span className="ml-2 font-mono text-xs text-muted">{ticker}</span></h2><p className="mt-1 text-[11px] text-muted">Reporting to inform your research, not explain every price move.</p></div><Link className="shrink-0 text-xs text-teal" to="/chart">All research →</Link></div>{newsLoading ? <Skeleton height={80} /> : !sentimentData?.articles?.length ? <p className="py-4 text-sm text-muted">No company headlines available.</p> : <div className="grid gap-4 md:grid-cols-3">{sentimentData.articles.slice(0,3).map((a) => <article key={a.id || a.title} className="rounded-xl border border-navy-border p-4"><p className="mb-3 text-[10px] uppercase tracking-wider text-muted">{a.source || 'Source unavailable'}</p>{safeUrl(a.url) ? <a className="text-sm font-medium leading-relaxed text-white hover:text-teal" href={safeUrl(a.url)} target="_blank" rel="noreferrer">{a.title}</a> : <h3 className="text-sm font-medium leading-relaxed text-white">{a.title}</h3>}<p className="mt-4 text-[10px] text-muted">{a.published_at ? new Date(a.published_at).toLocaleDateString() : 'Date unavailable'}</p></article>)}</div>}</section>}
+    <p className="text-center text-[10px] text-muted">A workspace for informed research. Every data source has limits; keep the evidence in view.</p>
+  </div>
 }

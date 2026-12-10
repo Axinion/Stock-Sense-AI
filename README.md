@@ -62,6 +62,14 @@ make security             # advisory queries need network; scan results are time
 
 Core code coverage has an 80% per-module gate; tests and command wrappers do not count toward it. `make test` also reports whole-backend coverage, including the training CLI. [CI](.github/workflows/ci.yml) has lint, types, tests, browser, dependency/secret scans and container smoke jobs. Hosted execution and container smoke are still unverified locally because no Docker engine is installed and no branch was pushed.
 
+## Market movers and company news
+
+Open **Movers** in the sidebar for top-five gainers/losers, separate pre-market and regular sessions, liquidity filters and recent company-news context. Live snapshots use an unofficial no-key scanner with unknown delay; provider dates, coverage and errors are explicit. Possible catalysts are headline topics, not confirmed causes. [Free sources, limits and behavior](docs/free-market-data.md).
+
+## News opportunities
+
+Open **News opportunities** for up to five bullish and five bearish catalysts from recent company news. AlphAI supplies ticker-specific interpretations and original source links when `ALPHAI_API_KEY` is configured privately; a conservative public-news fallback works without a key. Scores are experimental, not probabilities. Inspect evidence, change the 24–72-hour window, and check observed price reactions on demand. [Setup, scoring and coverage](docs/free-market-data.md#news-opportunities).
+
 ## Switch demo mode on or off
 
 Open **Settings → Market Data → Demo mode**. On uses synthetic fixtures; off uses external market providers with delayed completed daily closes (not real-time quotes). The selection is saved in this browser and switching reloads the app to discard old charts/chat. Missing live data is never replaced with synthetic data. Public instances lock demo mode on.

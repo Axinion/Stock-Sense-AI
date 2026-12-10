@@ -241,3 +241,44 @@ test('opportunity reaction checks show observed prices and preserve unavailable 
   await expect(page.getByText(/No completed bars/)).toBeVisible()
   await expect(page.getByText('Observed reaction')).toHaveCount(0)
 })
+
+test('missing model opens useful manager without suggesting retry', async ({page}) => {
+  await page.route('**/api/predict/AAPL', (route) => route.fulfill({status:404,json:{message:'AAPL model not activated.'}}))
+  await page.goto('/chart')
+  const prediction=page.getByRole('region',{name:'Price prediction'})
+  await expect(prediction.getByText('AAPL model not activated',{exact:true})).toBeVisible()
+  await expect(prediction.getByRole('button',{name:'Retry',exact:true})).toHaveCount(0)
+  await prediction.getByRole('link',{name:'Model setup & status →'}).click()
+  await expect(page.getByRole('heading',{name:'Model Manager',exact:true})).toBeVisible()
+  await expect(page.getByRole('region',{name:'Model setup'})).toContainText('Model not activated')
+  await expect(page.getByRole('button',{name:'Enable local training'})).toBeDisabled()
+  await expect(page.getByRole('region',{name:'Forward forecast tracking'})).toContainText('requires private market mode')
+})
+
+test('manager presents screening failures, explicit activation and forecast outcomes', async ({page}, testInfo) => {
+  let active=null
+  const ready={version:'a'.repeat(32),trained_at:'2026-12-08T10:00:00Z',compatible:true,simulated:false,status:'experimental',readiness:{eligible:true,reasons:[],calibration_error:0.05,note:'Research screening only'},source:'Test fixture',data:{},holdout:{metrics:{}},folds:[]}
+  const blocked={...ready,version:'b'.repeat(32),readiness:{eligible:false,reasons:['Held-out probability loss does not beat the class-prior baseline.']}}
+  await page.route('**/api/predict/management/**', (route) => {
+    const path=new URL(route.request().url()).pathname
+    if(path.includes('/activate/')) {active=ready.version;return route.fulfill({json:{activated:true}})}
+    if(path.endsWith('/forecasts')) return route.fulfill({json:{forecasts:[],summary:{pending:0,issued_scored:0,accuracy:null,coverage:null,brier_score:null,scope:'No prospective observations yet.'}}})
+    return route.fulfill({json:{ticker:'AAPL',active_version:active,management_allowed:true,training_enabled:false,note:'Training never activates models.',versions:[{...ready,active:active===ready.version},blocked]}})
+  })
+  await page.route('**/api/predict/train/status/AAPL', (route) => route.fulfill({json:{status:'not_started'}}))
+  await page.setViewportSize({width:1440,height:1000})
+  await page.goto('/models?ticker=AAPL')
+  const buttons=page.getByRole('button',{name:'Activate this version'})
+  await expect(buttons).toHaveCount(2)
+  await expect(buttons.nth(0)).toBeEnabled()
+  await expect(buttons.nth(1)).toBeDisabled()
+  await expect(page.getByText('Held-out probability loss does not beat the class-prior baseline.',{exact:true})).toBeVisible()
+  expect(active).toBeNull()
+  await page.screenshot({path:testInfo.outputPath('model-manager-desktop.png'),fullPage:true})
+  await buttons.nth(0).click()
+  await expect(page.getByRole('region',{name:'Model setup'})).toContainText('Model activated')
+  await expect(page.getByRole('button',{name:'Deactivate model'})).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
+  await page.screenshot({path:testInfo.outputPath('model-manager-mobile.png'),fullPage:true})
+})

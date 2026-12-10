@@ -4,13 +4,16 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
+import pandas as pd
 from runtime import settings
 from services.cache import TTLCache
-from services.market import market, next_session
+from services.forecast_log import record
+from services.market import CALENDAR, market, next_session
 from services.symbols import canonical_symbol
 
 from models.evaluation import aligned_proba, temperature
 from models.features import FEATURES, engineer_features, generate_labels
+from models.readiness import readiness
 from models.registry import load
 
 _prediction_cache = TTLCache(settings.cache_size, settings.cache_ttl)
@@ -18,8 +21,8 @@ _prediction_cache = TTLCache(settings.cache_size, settings.cache_ttl)
 
 def predict(ticker: str) -> dict:
     symbol = canonical_symbol(ticker)
-    raw = market.history(symbol, full=True)
     model, metadata = (None, None) if settings.demo else load(symbol)
+    raw = market.history(symbol, full=True)
     if metadata is not None:
         manifest = metadata["report"]["data_manifest"]
         if str(raw.index[0].date()) != manifest["start"][:10]:
@@ -34,7 +37,12 @@ def predict(ticker: str) -> dict:
     ).hexdigest()
     cache_key = f"{symbol}:{version}:{fingerprint}:{settings.demo}"
     cached = _prediction_cache.get(cache_key)
-    if cached is not None:
+    if cached is not None and not (
+        not settings.demo
+        and cached.get("decision") == "issued"
+        and pd.Timestamp.now(tz="UTC")
+        >= CALENDAR.session_open(cached["target_session"])
+    ):
         return {**cached, "prediction_cache_hit": True}
     features = engineer_features(raw)
     origin = raw.index[-1]
@@ -95,5 +103,28 @@ def predict(ticker: str) -> dict:
         **raw.attrs,
         "prediction_cache_hit": False,
     }
+    reasons = []
+    if not settings.demo:
+        gate = readiness(metadata)
+        if not gate["eligible"]:
+            reasons.append("Model does not pass current research-readiness checks.")
+        if payload.get("stale"):
+            reasons.append("Source data is stale; target may already have started.")
+        if pd.Timestamp(now) >= CALENDAR.session_open(payload["target_session"]):
+            reasons.append("Target session has already opened.")
+        ordered = sorted(probs, reverse=True)
+        if ordered[0] < 0.60 or ordered[0] - ordered[1] < 0.10:
+            reasons.append(
+                "Class probabilities are too weak or too similar (minimum 0.60 and 0.10 margin)."
+            )
+    payload.update(
+        decision="abstained" if reasons else "issued",
+        abstention_reasons=reasons,
+        abstention_policy="research-abstention-v1",
+        candidate_direction=payload["prediction"],
+    )
+    if reasons:
+        payload["prediction"] = "INSUFFICIENT_EVIDENCE"
+    payload["tracking"] = record(payload)
     _prediction_cache.set(cache_key, payload)
     return payload

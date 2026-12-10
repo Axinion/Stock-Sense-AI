@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, renderHook, act } from '@testing-library/react'
 import { parseSseBlocks } from '../src/api/sse'
@@ -63,7 +64,7 @@ it('renders prediction provenance and experimental baseline status', async () =>
     status:'simulated baseline', simulated:true, prediction:'UP', confidence:0.4,
     probabilities:{ up:.4,sideways:.3,down:.3 }, calibration:'not calibrated', forecast_origin:'2026-12-07',target_session:'2026-12-08',horizon_sessions:1,threshold:.005,model_version:'synthetic-prior-v1', model_accuracy:null,baseline_accuracy:null,
   } })))
-  render(<PredictionBadge ticker="AAPL" />)
+  render(<MemoryRouter><PredictionBadge ticker="AAPL" /></MemoryRouter>)
   expect(await screen.findByText(/simulated baseline/)).toBeInTheDocument()
   expect(screen.getByText(/40.0% maximum/)).toBeInTheDocument()
   expect(screen.getByText(/Held-out accuracy: unavailable/)).toBeInTheDocument()

@@ -66,6 +66,10 @@ Core code coverage has an 80% per-module gate; tests and command wrappers do not
 
 Open **Movers** in the sidebar for top-five gainers/losers, separate pre-market and regular sessions, liquidity filters and recent company-news context. Live snapshots use an unofficial no-key scanner with unknown delay; provider dates, coverage and errors are explicit. Possible catalysts are headline topics, not confirmed causes. [Free sources, limits and behavior](docs/free-market-data.md).
 
+## Local Model Manager
+
+Open **Model Manager** in the sidebar or **Model setup & status** on a chart. Inspect saved versions, chronological evaluation reports and calibration, enable local training, then activate a candidate explicitly only if research screening passes. Weak/stale predictions abstain. Private prospective forecasts are recorded before their target opens and can be scored after the close. [Policy and tracking details](docs/model-card.md#local-model-manager-and-activation-screening).
+
 ## News opportunities
 
 Open **News opportunities** for up to five bullish and five bearish catalysts from recent company news. AlphAI supplies ticker-specific interpretations and original source links when `ALPHAI_API_KEY` is configured privately; a conservative public-news fallback works without a key. Scores are experimental, not probabilities. Inspect evidence, change the 24–72-hour window, and check observed price reactions on demand. [Setup, scoring and coverage](docs/free-market-data.md#news-opportunities).

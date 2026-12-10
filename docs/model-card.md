@@ -34,3 +34,19 @@ PhraseBank diagnostic test: 452 examples, possible overlap with model fine-tunin
 ## Assistant
 
 Groq/Ollama are external models configured by operator; provider/model appears with the response. Deterministic mock chat is not an LLM. No autonomous tools or private holdings are used. Narrow mechanical verification does not validate semantic correctness. Sixty authored synthetic cases await human subjective review. A real local LLM run is blocked by unavailable Ollama/model; no cloud benchmark or 200+ evaluated-query claim is supported.
+
+## Local Model Manager and activation screening
+
+Open `/models` or **Model setup & status** on a chart. The page lists up to 50 saved versions for a selected ticker, checksum/schema compatibility, training time, immutable data manifest, three chronological development folds, held-out baseline comparisons, and confidence reliability bins. All artifacts and controls are private; demo mode is read-only. Training and activation are separate.
+
+**Enable local training** changes a process-local setting; restart restores the operator's configured default. The server must start in market mode to train. **Train new candidate** retrieves an adjusted history snapshot into an immutable private UUID directory and queues a bounded local training job. Stale histories are rejected. Successful training saves a new version without changing `current.json`. Explicit activation checks the exact version again; deactivation removes only the active pointer and retains saved artifacts. No current AAPL version was activated as part of this implementation.
+
+The `research-readiness-v1` web activation policy requires a real-data artifact with a complete purged-expanding report, at least three development folds with chronological boundaries, better calibrated-XGBoost log loss than class priors on average and in two folds, at least 200 held-out samples, improved held-out log loss, at least two percentage points of accuracy above the majority baseline, and expected confidence calibration error no greater than 0.10. These fixed screening thresholds are operational heuristics, not a significance test or profitability validation. Repeatedly selecting models using the same holdout invalidates its independence. Existing CLI experimental promotion remains available, but inference still applies readiness and abstention checks.
+
+`research-abstention-v1` returns `prediction=INSUFFICIENT_EVIDENCE` and explicit reasons if screening fails, source data is stale, the target session has opened, the maximum class probability is below 0.60, or the leading probability margin is below 0.10. Probabilities remain available as research diagnostics. These cutoffs do not establish a tradable edge.
+
+## Prospective forecast log
+
+Private market inference records fresh forecasts and weak-evidence abstentions in `data/forecasts.db` only before the target session opens. The first snapshot per ticker/version/origin/target is immutable and survives process restarts. Stale, public/demo, and already-started target forecasts are never recorded as prospective observations. Only requests actually made are recorded: there is no scheduled collection or scoring while the app is closed.
+
+**Score completed sessions** resolves pending records only after the target close and only when both origin and target close exist. Outcomes use adjusted vendor close-to-close returns and the stored model threshold, with a documented floating point tolerance at the boundary. Scored outcomes retain their source and are not overwritten by subsequent data revisions. The latest 100 records show issued accuracy, coverage including abstentions, multiclass Brier score, target dates and model versions. Aggregate results span model versions, overlap in market exposure, and are not independent trading trials. Retrieving snapshots again can contain retrospective corporate-action adjustments.

@@ -88,6 +88,27 @@ def normalize(
     return d
 
 
+def exclude_missing_latest_daily(frame, now=None):
+    """Omit one unfinished vendor row; never repair prices or remove historical gaps."""
+    if not isinstance(frame, pd.DataFrame) or frame.empty:
+        return frame, None
+    if isinstance(frame.columns, pd.MultiIndex) or not set(FIELDS).issubset(
+        frame.columns
+    ):
+        return frame, None
+    index = pd.DatetimeIndex(pd.to_datetime(frame.index))
+    dates = index.tz_localize(None).normalize()
+    if dates.hasnans or dates.duplicated().any() or not dates.is_monotonic_increasing:
+        return frame, None
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    latest = CALENDAR.date_to_session(
+        now.tz_convert("America/New_York").date(), direction="previous"
+    )
+    if dates[-1] != latest or not frame[FIELDS].iloc[-1].isna().any():
+        return frame, None
+    return frame.iloc[:-1].copy(), str(dates[-1].date())
+
+
 def completed_daily(d: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataFrame:
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     return d.loc[[CALENDAR.session_close(ix) <= now for ix in d.index]].copy()
@@ -254,7 +275,10 @@ class Provider:
                             ) from None
                         time.sleep(0.1 + random.random() * 0.1)
             daily = interval in {"1d", "1wk", "1mo"}
+            excluded_session = None
             try:
+                if daily and not settings.demo:
+                    d, excluded_session = exclude_missing_latest_daily(d)
                 d = normalize(d, symbol, daily=daily)
                 if daily:
                     d = completed_daily(d)
@@ -283,6 +307,13 @@ class Provider:
                     .set_index("_session")
                 )
             d.attrs.update(
+                excluded_session=excluded_session,
+                data_warning=(
+                    f"Provider returned an incomplete daily bar for {excluded_session}; "
+                    "that session is omitted. Prices and indicators use earlier valid completed bars."
+                )
+                if excluded_session
+                else None,
                 source=self.source,
                 simulated=settings.demo,
                 retrieved_at=datetime.now(timezone.utc).isoformat(),

@@ -1,6 +1,7 @@
 """Single-process local admission control. CPU training runs in a timeout-bound child."""
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -56,7 +57,7 @@ class TrainingJobs:
         temporary.write_text(json.dumps(job))
         temporary.replace(path)
 
-    def submit(self, symbol, fn):
+    def submit(self, symbol, fn, *, snapshot_id=None):
         symbol = canonical_symbol(symbol)
         with self.lock:
             if symbol in self.active:
@@ -67,6 +68,7 @@ class TrainingJobs:
                 "id": uuid.uuid4().hex,
                 "ticker": symbol,
                 "status": "queued",
+                "snapshot_id": snapshot_id,
                 "created_at": timestamp(),
             }
             if len(self.jobs) >= 128:
@@ -140,12 +142,27 @@ def train_child(job):
         cmd.append("--synthetic")
     else:
         directory = settings.data_dir / "datasets"
+        if job.get("snapshot_id"):
+            directory = directory / job["ticker"] / job["snapshot_id"]
+            cmd.extend(
+                [
+                    "--source",
+                    "Yahoo Finance via yfinance, private immutable adjusted-price snapshot",
+                ]
+            )
         if not (directory / f"{job['ticker']}.csv").exists():
             raise ValueError("Import a fixed authorized CSV snapshot first")
         cmd.extend(["--csv-dir", str(directory)])
     output.mkdir(parents=True)
     with (output / "training.log").open("w") as log:
-        process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        child_env = {
+            **os.environ,
+            "STOCKSENSE_DATA_DIR": str(settings.data_dir.resolve()),
+            "STOCKSENSE_DEMO": "true" if settings.demo else "false",
+        }
+        process = subprocess.Popen(
+            cmd, stdout=log, stderr=subprocess.STDOUT, env=child_env
+        )
         start = time.monotonic()
         try:
             while process.poll() is None:

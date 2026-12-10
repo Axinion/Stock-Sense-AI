@@ -159,7 +159,7 @@ export function TopBar() {
 
   return (
     <header className="app-topbar">
-      <div className="topbar-page"><span className="text-[10px] uppercase tracking-[.16em] text-muted">Workspace</span><span className="mt-0.5 block text-sm font-semibold text-white">{{ '/':'Overview', '/movers':'Market movers', '/opportunities':'News opportunities', '/chart':'Charts & research', '/watchlist':'Watchlist', '/journal':'Trade journal', '/chat':'AI research', '/settings':'Settings' }[location.pathname] || 'Research'}</span></div>
+      <div className="topbar-page"><span className="text-[10px] uppercase tracking-[.16em] text-muted">Workspace</span><span className="mt-0.5 block text-sm font-semibold text-white">{{ '/':'Overview', '/movers':'Market movers', '/models':'Model Manager', '/opportunities':'News opportunities', '/chart':'Charts & research', '/watchlist':'Watchlist', '/journal':'Trade journal', '/chat':'AI research', '/settings':'Settings' }[location.pathname] || 'Research'}</span></div>
       <div ref={wrapRef} className="topbar-search relative flex min-w-0 items-center">
         <MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted" aria-hidden />
         <input

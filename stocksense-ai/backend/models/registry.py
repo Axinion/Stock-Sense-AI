@@ -124,3 +124,9 @@ def save(symbol, model, report):
         os.replace(stage, base / version)
         load(symbol, version)
         return meta
+
+
+def deactivate(symbol):
+    with _LOCK:
+        pointer = root(symbol) / "current.json"
+        pointer.unlink(missing_ok=True)

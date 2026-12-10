@@ -288,6 +288,7 @@ export default function ChartPage() {
       </div>
       <p className="text-xs text-muted">USD · chart split/dividend adjusted; quote is unadjusted completed close. Session-date axis in UTC. As of {quote?.as_of ?? 'unavailable'}. {quote?.stale ? 'Stale data.' : ''}</p>
       <SuccessBurst show={burst} x="22%" y="16%" />
+      {quote?.data_warning && <p role="status" className="mx-auto max-w-6xl rounded-lg border border-amber-300/20 bg-amber-200/[.04] p-4 text-xs leading-relaxed text-amber-100">{quote.data_warning} As of {quote.as_of}.</p>}
       {loading && (
         <div className="mx-auto max-w-6xl space-y-4">
           <SkeletonCard type="stock-header" />

@@ -9,6 +9,7 @@ const links = [
   { to:'/chart', label:'Charts & research', mobile:'Charts', icon:PresentationChartLineIcon },
   { to:'/watchlist', label:'Watchlist', mobile:'Watchlist', icon:StarIcon },
   { to:'/journal', label:'Trade journal', mobile:'Journal', icon:BookOpenIcon },
+  { to:'/models', label:'Model Manager', mobile:'Models', icon:CommandLineIcon },
   { to:'/chat', label:'AI research', mobile:'AI', icon:ChatBubbleLeftRightIcon },
 ]
 
@@ -33,6 +34,6 @@ export function Sidebar() {
         <div className="sidebar-label mt-5 flex items-center gap-2 border-t border-navy-border px-3 pt-5 text-[10px] text-muted"><span className="h-1.5 w-1.5 rounded-full bg-teal" />Personal research · v0.2</div>
       </div>
     </aside>
-    <nav aria-label="Mobile navigation" className="mobile-nav">{links.filter((link) => link.to !== '/chat').map(({to,mobile,icon:Icon,end}) => <NavLink key={to} to={to} end={end} className={({isActive}) => `mobile-nav-link ${isActive ? 'is-active' : ''}`}><Icon className="h-5 w-5" aria-hidden /><span>{mobile}</span></NavLink>)}</nav>
+    <nav aria-label="Mobile navigation" className="mobile-nav">{links.filter((link) => !['/chat','/models'].includes(link.to)).map(({to,mobile,icon:Icon,end}) => <NavLink key={to} to={to} end={end} className={({isActive}) => `mobile-nav-link ${isActive ? 'is-active' : ''}`}><Icon className="h-5 w-5" aria-hidden /><span>{mobile}</span></NavLink>)}</nav>
   </>
 }

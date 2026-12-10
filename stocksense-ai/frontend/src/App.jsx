@@ -14,6 +14,7 @@ import { useSettingsStore } from './store/useSettingsStore'
 import { useStockStore } from './store/useStockStore'
 import { useToastStore } from './store/useToastStore'
 const ChartPage = lazy(() => import('./pages/ChartPage'))
+const ModelsPage = lazy(() => import('./pages/ModelsPage'))
 const MoversPage = lazy(() => import('./pages/MoversPage'))
 const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'))
 const Chat = lazy(() => import('./pages/Chat'))
@@ -119,6 +120,7 @@ function AppRoutes() {
         <Route element={<WorkspaceOutlet />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/chart" element={<ChartPage />} />
+          <Route path="/models" element={<ModelsPage />} />
           <Route path="/movers" element={<MoversPage />} />
           <Route path="/opportunities" element={<OpportunitiesPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
